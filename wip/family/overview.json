@@ -1,31 +1,32 @@
 {
-  "id": "EXP_20",
+  "id": "EXP_25",
   "folder": "family",
-  "title": "SVG Viewer with Zoom & Pan & Exporter",
-  "subtitle": "Experimental Research Prototype",
+  "title": "Horizontal Patriarchal Genealogy Chart",
+  "subtitle": "JSON Export/Import",
   "date": "2026-10-11",
   "badge": "Interactive Prototype",
   "badge_class": "badge-primary",
   "categories": [
-    "graphics"
+    "algorithms"
   ],
   "tags": [
     "family",
-    "graphics"
+    "algorithms"
   ],
-  "description": "Interactive low-level experimentation and graphics module: SVG Viewer with Zoom & Pan & Exporter.",
-  "technologies": [
-    {
-      "name": "SVG Vector"
-    }
-  ],
+  "description": "Interactive low-level experimentation and graphics module: Horizontal Patriarchal Genealogy Chart.",
+  "technologies": [],
   "architecture": "Engineered around modular family components, executing direct transformations and client-side processing.",
   "vision": "Provide an accessible first-principles reference and interactive benchmark for web-native systems engineering.",
   "links": [
     {
-      "label": "Launch SVG Viewer with Zo →",
+      "label": "Launch Horizontal Patriar →",
       "url": "index.html",
       "is_primary": true
+    },
+    {
+      "label": "Topdown ↗",
+      "url": "topDown.html",
+      "is_primary": false
     }
   ]
 }

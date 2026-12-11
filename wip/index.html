@@ -54,7 +54,7 @@
 
       <div class="metrics-bar">
         <div class="metric-card">
-          <div class="metric-val" id="totalCount">21</div>
+          <div class="metric-val" id="totalCount">23</div>
           <div class="metric-label">Research Modules</div>
         </div>
         <div class="metric-card">
@@ -80,9 +80,9 @@
 
       <div class="filter-pills" id="filterPills" role="radiogroup" aria-label="Filter Projects by Category">
         <span class="filter-label">Filter:</span>
-        <button class="pill-btn active" data-filter="all">All (21)</button>
+        <button class="pill-btn active" data-filter="all">All (23)</button>
         <button class="pill-btn" data-filter="wasm">WebAssembly (10)</button>
-        <button class="pill-btn" data-filter="graphics">Graphics & Vision (9)</button>
+        <button class="pill-btn" data-filter="graphics">Graphics & Vision (11)</button>
         <button class="pill-btn" data-filter="compilers">Compilers & DSLs (2)</button>
         <button class="pill-btn" data-filter="algorithms">Math & Algorithms (7)</button>
       </div>
@@ -91,7 +91,154 @@
     <!-- Projects Grid -->
     <section class="projects-grid" id="projectsGrid" aria-label="Experimental Projects Showcase">
 
-      <!-- EXP_21: web_3d -->
+      <!-- EXP_23: shape_anim -->
+      <article class="project-card" data-category="animation graphics"
+        data-tags="shape-animator keyframes vector-alignment canvas" data-date="2026-12-11">
+        <header class="card-header">
+          <div class="card-top-meta">
+            <span class="badge badge-cyan">HTML5 Canvas + JS</span>
+            <div class="card-meta-right">
+              <span class="card-date mono" title="Introduced to WIP Lab">📅 2026-12-11</span>
+              <span class="card-id">EXP_23</span>
+            </div>
+          </div>
+          <h2 class="card-title">Shape Animator</h2>
+          <div class="card-subtitle">2D Keyframe & Alignment Tool</div>
+        </header>
+        <div class="card-body">
+          <div class="section-block">
+            <div class="section-title">Description</div>
+            <p class="section-desc">
+              Interactive 2D shape drawing and keyframe animation tool with multi-point X/Y alignment, reference image overlays, and 60-frame playback controls.
+            </p>
+          </div>
+
+          <div class="section-block">
+            <div class="section-title">Technologies Used</div>
+            <div class="tech-stack">
+              <span class="tech-tag tag-js">JavaScript</span>
+              <span class="tech-tag">HTML5 Canvas</span>
+            </div>
+          </div>
+
+          <div class="section-block">
+            <div class="section-title title-arch">Architecture Overview</div>
+            <div class="arch-box">
+              Engineered around an interactive point-editing and keyframe interpolation loop with axis alignment utilities and reference image compositing.
+            </div>
+          </div>
+
+          <div class="section-block">
+            <div class="section-title title-vision">Vision & Roadmap</div>
+            <div class="vision-box">
+              Provide an accessible first-principles reference and interactive workspace for 2D vector shape morphing and keyframe animation.
+            </div>
+          </div>
+        </div>
+        <footer class="card-footer">
+          <a href="shape_anim/index.html" class="btn btn-launch" target="_blank">Launch Shape Animator →</a>
+        </footer>
+      </article>
+
+      <!-- EXP_22: inside_shape -->
+      <article class="project-card" data-category="geometry graphics"
+        data-tags="polygon distance-ratio math canvas" data-date="2026-12-11">
+        <header class="card-header">
+          <div class="card-top-meta">
+            <span class="badge badge-cyan">HTML5 Canvas + JS</span>
+            <div class="card-meta-right">
+              <span class="card-date mono" title="Introduced to WIP Lab">📅 2026-12-11</span>
+              <span class="card-id">EXP_22</span>
+            </div>
+          </div>
+          <h2 class="card-title">Vertex-Area Ratio Tracker</h2>
+          <div class="card-subtitle">Interactive Geometry</div>
+        </header>
+        <div class="card-body">
+          <div class="section-block">
+            <div class="section-title">Description</div>
+            <p class="section-desc">
+              Interactive HTML5 Canvas geometry tool that tracks pointer movement inside a poligon to compute vertex area and ratios in real time.
+            </p>
+          </div>
+
+          <div class="section-block">
+            <div class="section-title">Technologies Used</div>
+            <div class="tech-stack">
+              <span class="tech-tag tag-js">JavaScript</span>
+              <span class="tech-tag">HTML5 Canvas</span>
+            </div>
+          </div>
+
+          <div class="section-block">
+            <div class="section-title title-arch">Architecture Overview</div>
+            <div class="arch-box">
+              Engineered around real-time pointer tracking and Euclidean distance calculations on an HTML5 Canvas rendering loop.
+            </div>
+          </div>
+
+          <div class="section-block">
+            <div class="section-title title-vision">Vision & Roadmap</div>
+            <div class="vision-box">
+              Provide an accessible first-principles reference and interactive visual aid for geometric distance relationships and barycentric intuition.
+            </div>
+          </div>
+        </div>
+        <footer class="card-footer">
+          <a href="inside_shape/index.html" class="btn btn-launch" target="_blank">Launch Inside-Shape →</a>
+        </footer>
+      </article>
+
+      <!-- EXP_21: fabrik -->
+      <article class="project-card" data-category="animation graphics"
+        data-tags="fabrik inverse-kinematics physics canvas" data-date="2026-12-11">
+        <header class="card-header">
+          <div class="card-top-meta">
+            <span class="badge badge-cyan">HTML5 Canvas + JS</span>
+            <div class="card-meta-right">
+              <span class="card-date mono" title="Introduced to WIP Lab">📅 2026-12-11</span>
+              <span class="card-id">EXP_21</span>
+            </div>
+          </div>
+          <h2 class="card-title">FABRIK Chain Animation</h2>
+          <div class="card-subtitle">Inverse Kinematics</div>
+        </header>
+        <div class="card-body">
+          <div class="section-block">
+            <div class="section-title">Description</div>
+            <p class="section-desc">
+              Interactive inverse kinematics simulation featuring a 20-point FABRIK chain with mouse tracking and draggable nodes.
+            </p>
+          </div>
+
+          <div class="section-block">
+            <div class="section-title">Technologies Used</div>
+            <div class="tech-stack">
+              <span class="tech-tag tag-js">JavaScript</span>
+              <span class="tech-tag">HTML5 Canvas</span>
+            </div>
+          </div>
+
+          <div class="section-block">
+            <div class="section-title title-arch">Architecture Overview</div>
+            <div class="arch-box">
+              Engineered around the Forward And Backward Reaching Inverse Kinematics (FABRIK) solver, executing iterative distance constraints and real-time pointer interaction.
+            </div>
+          </div>
+
+          <div class="section-block">
+            <div class="section-title title-vision">Vision & Roadmap</div>
+            <div class="vision-box">
+              Provide an accessible first-principles reference and interactive demonstration for procedural animation and joint kinematics.
+            </div>
+          </div>
+        </div>
+        <footer class="card-footer">
+          <a href="fabrik/index.html" class="btn btn-launch" target="_blank">Launch FABRIK Animation →</a>
+        </footer>
+      </article>
+
+      <!-- EXP_20: web_3d -->
       <article class="project-card" data-category="wasm graphics tooling"
         data-tags="previz grayboxing c++ wasm webgl blender-export" data-date="2026-10-24">
         <header class="card-header">
@@ -99,7 +246,7 @@
             <span class="badge badge-cyan">WASM + WebGL</span>
             <div class="card-meta-right">
               <span class="card-date mono" title="Introduced to WIP Lab">📅 2026-10-24</span>
-              <span class="card-id">EXP_21</span>
+              <span class="card-id">EXP_20</span>
             </div>
           </div>
           <h2 class="card-title">3D Previz & Grayboxing Engine</h2>
@@ -139,54 +286,6 @@
         </div>
         <footer class="card-footer">
           <a href="web_3d/index.html" class="btn btn-launch" target="_blank">Launch Previz Editor →</a>
-        </footer>
-      </article>
-
-      <!-- EXP_20: family -->
-      <article class="project-card" data-category="graphics"
-        data-tags="family graphics" data-date="2026-10-11">
-        <header class="card-header">
-          <div class="card-top-meta">
-            <span class="badge badge-primary">Interactive Prototype</span>
-            <div class="card-meta-right">
-              <span class="card-date mono" title="Introduced to WIP Lab">📅 2026-10-11</span>
-              <span class="card-id">EXP_20</span>
-            </div>
-          </div>
-          <h2 class="card-title">SVG Viewer with Zoom & Pan & Exporter</h2>
-          <div class="card-subtitle">Experimental Research Prototype</div>
-        </header>
-        <div class="card-body">
-          <div class="section-block">
-            <div class="section-title">Description</div>
-            <p class="section-desc">
-              Interactive low-level experimentation and graphics module: SVG Viewer with Zoom & Pan & Exporter.
-            </p>
-          </div>
-
-          <div class="section-block">
-            <div class="section-title">Technologies Used</div>
-            <div class="tech-stack">
-              <span class="tech-tag">SVG Vector</span>
-            </div>
-          </div>
-
-          <div class="section-block">
-            <div class="section-title title-arch">Architecture Overview</div>
-            <div class="arch-box">
-              Engineered around modular family components, executing direct transformations and client-side processing.
-            </div>
-          </div>
-
-          <div class="section-block">
-            <div class="section-title title-vision">Vision & Roadmap</div>
-            <div class="vision-box">
-              Provide an accessible first-principles reference and interactive benchmark for web-native systems engineering.
-            </div>
-          </div>
-        </div>
-        <footer class="card-footer">
-          <a href="family/index.html" class="btn btn-launch" target="_blank">Launch SVG Viewer with Zo →</a>
         </footer>
       </article>
 

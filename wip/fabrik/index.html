@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FABRIK Animation - 20 Draggable Points</title>
+    <style>
+        body {
+            margin: 0;
+            overflow: hidden;
+            background: #121212;
+            font-family: sans-serif;
+            color: #fff;
+        }
+        canvas {
+            display: block;
+        }
+        #info {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            background: rgba(0, 0, 0, 0.7);
+            padding: 10px 15px;
+            border-radius: 8px;
+            pointer-events: none;
+            font-size: 14px;
+            line-height: 1.4;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="info">
+        <strong>FABRIK Chain Animation</strong><br>
+        • Move your mouse to guide the tip.<br>
+        • Click and drag any point to reposition the base or chain nodes!
+    </div>
+
+    <canvas id="canvas"></canvas>
+
+    <script>
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+
+        function resize() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resize);
+        resize();
+
+        // Chain Configuration
+        const numPoints = 100;
+        const segmentLength = 18;
+        const points = [];
+
+        // Initialize points in a straight line
+        for (let i = 0; i < numPoints; i++) {
+            points.push({
+                x: canvas.width / 2,
+                y: canvas.height / 2 + (i * segmentLength)
+            });
+        }
+
+        // Mouse & Interaction State
+        const mouse = { x: canvas.width / 2, y: canvas.height / 2, down: false };
+        let draggedPoint = null;
+        const dragThreshold = 20; // Hitbox radius for dragging nodes
+
+        window.addEventListener('mousemove', (e) => {
+            mouse.x = e.clientX;
+            mouse.y = e.clientY;
+
+            if (draggedPoint !== null) {
+                points[draggedPoint].x = mouse.x;
+                points[draggedPoint].y = mouse.y;
+            }
+        });
+
+        window.addEventListener('mousedown', (e) => {
+            mouse.down = true;
+            // Check if user clicked near any point to drag it manually
+            for (let i = 0; i < points.length; i++) {
+                const dx = points[i].x - e.clientX;
+                const dy = points[i].y - e.clientY;
+                if (Math.sqrt(dx * dx + dy * dy) < dragThreshold) {
+                    draggedPoint = i;
+                    break;
+                }
+            }
+        });
+
+        window.addEventListener('mouseup', () => {
+            mouse.down = false;
+            draggedPoint = null;
+        });
+
+        // FABRIK Algorithm
+        function solveFABRIK(targetX, targetY) {
+            const base = points[0]; // Anchor point (can be static or dragged)
+
+            // If point 0 is being dragged manually, we don't lock it to center
+            if (draggedPoint !== 0) {
+                // Keep base fixed at center (or wherever you prefer)
+                // Let's anchor the base to the screen center for standard behavior, 
+                // unless another point is being dragged.
+            }
+
+            // 1. Forward Reaching: Set tip to target, pull previous points
+            points[numPoints - 1].x = targetX;
+            points[numPoints - 1].y = targetY;
+
+            for (let i = numPoints - 2; i >= 0; i--) {
+                // Skip if this point is currently being dragged by the user
+                if (i === draggedPoint) continue;
+
+                const dx = points[i].x - points[i + 1].x;
+                const dy = points[i].y - points[i + 1].y;
+                const dist = Math.sqrt(dx * dx + dy * dy);
+                const ratio = segmentLength / (dist || 0.0001);
+
+                points[i].x = points[i + 1].x + dx * ratio;
+                points[i].y = points[i + 1].y + dy * ratio;
+            }
+
+            // 2. Backward Reaching: Set base to anchor, pull subsequent points
+            if (draggedPoint !== 0) {
+                points[0].x = canvas.width / 2;
+                points[0].y = canvas.height / 2;
+            }
+
+            for (let i = 1; i < numPoints; i++) {
+                if (i === draggedPoint) continue;
+
+                const dx = points[i].x - points[i - 1].x;
+                const dy = points[i].y - points[i - 1].y;
+                const dist = Math.sqrt(dx * dx + dy * dy);
+                const ratio = segmentLength / (dist || 0.0001);
+
+                points[i].x = points[i - 1].x + dx * ratio;
+                points[i].y = points[i - 1].y + dy * ratio;
+            }
+        }
+
+        // Render Loop
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // Determine target for the last point (tip follows mouse unless tip is dragged)
+            const targetX = (draggedPoint === numPoints - 1) ? points[numPoints - 1].x : mouse.x;
+            const targetY = (draggedPoint === numPoints - 1) ? points[numPoints - 1].y : mouse.y;
+
+            // Run FABRIK solver iterations for smoothness
+            for (let iteration = 0; iteration < 5; iteration++) {
+                solveFABRIK(targetX, targetY);
+            }
+
+            // Draw connecting lines / bones
+            ctx.beginPath();
+            ctx.moveTo(points[0].x, points[0].y);
+            for (let i = 1; i < numPoints; i++) {
+                ctx.lineTo(points[i].x, points[i].y);
+            }
+            ctx.strokeStyle = '#3b82f6';
+            ctx.lineWidth = 4;
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+            ctx.stroke();
+
+            // Draw joints/points
+            points.forEach((p, index) => {
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, index === numPoints - 1 ? 8 : 5, 0, Math.PI * 2);
+                
+                // Color code: Tip is green, Base is orange, others are white/blue
+                if (index === numPoints - 1) {
+                    ctx.fillStyle = '#10b981'; // Tip
+                } else if (index === 0) {
+                    ctx.fillStyle = '#f59e0b'; // Base
+                } else {
+                    ctx.fillStyle = '#ffffff'; // Intermediate nodes
+                }
+                
+                ctx.fill();
+                ctx.lineWidth = 2;
+                ctx.strokeStyle = '#121212';
+                ctx.stroke();
+            });
+
+            requestAnimationFrame(animate);
+        }
+
+        animate();
+    </script>
+</body>
+</html>

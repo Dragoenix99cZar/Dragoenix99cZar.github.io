@@ -1,0 +1,37 @@
+{
+  "$schema": "../overview.schema.json",
+  "title": "Shape Animator",
+  "subtitle": "2D Keyframe & Alignment Tool",
+  "date": "2026-12-11",
+  "badge": "HTML5 Canvas + JS",
+  "badge_class": "badge-cyan",
+  "categories": [
+    "animation",
+    "graphics"
+  ],
+  "tags": [
+    "shape-animator",
+    "keyframes",
+    "vector-alignment",
+    "canvas"
+  ],
+  "description": "Interactive 2D shape drawing and keyframe animation tool with multi-point X/Y alignment, reference image overlays, and 60-frame playback controls.",
+  "technologies": [
+    {
+      "name": "JavaScript",
+      "tag_class": "tag-js"
+    },
+    {
+      "name": "HTML5 Canvas"
+    }
+  ],
+  "architecture": "Engineered around an interactive point-editing and keyframe interpolation loop with axis alignment utilities and reference image compositing.",
+  "vision": "Provide an accessible first-principles reference and interactive workspace for 2D vector shape morphing and keyframe animation.",
+  "links": [
+    {
+      "label": "Launch Shape Animator →",
+      "url": "index.html",
+      "is_primary": true
+    }
+  ]
+}

@@ -730,37 +730,6 @@
     "folder": "script-mapper"
   },
   {
-    "id": "EXP_20",
-    "folder": "family",
-    "title": "SVG Viewer with Zoom & Pan & Exporter",
-    "subtitle": "Experimental Research Prototype",
-    "date": "2026-10-11",
-    "badge": "Interactive Prototype",
-    "badge_class": "badge-primary",
-    "categories": [
-      "graphics"
-    ],
-    "tags": [
-      "family",
-      "graphics"
-    ],
-    "description": "Interactive low-level experimentation and graphics module: SVG Viewer with Zoom & Pan & Exporter.",
-    "technologies": [
-      {
-        "name": "SVG Vector"
-      }
-    ],
-    "architecture": "Engineered around modular family components, executing direct transformations and client-side processing.",
-    "vision": "Provide an accessible first-principles reference and interactive benchmark for web-native systems engineering.",
-    "links": [
-      {
-        "label": "Launch SVG Viewer with Zo →",
-        "url": "family/index.html",
-        "is_primary": true
-      }
-    ]
-  },
-  {
     "$schema": "../overview.schema.json",
     "title": "3D Previz & Grayboxing Engine",
     "subtitle": "C++ WASM & WebGL Editor",
@@ -807,7 +776,124 @@
         "is_primary": true
       }
     ],
-    "id": "EXP_21",
+    "id": "EXP_20",
     "folder": "web_3d"
+  },
+  {
+    "$schema": "../overview.schema.json",
+    "title": "FABRIK Chain Animation",
+    "subtitle": "Inverse Kinematics",
+    "date": "2026-12-11",
+    "badge": "HTML5 Canvas + JS",
+    "badge_class": "badge-cyan",
+    "categories": [
+      "animation",
+      "graphics"
+    ],
+    "tags": [
+      "fabrik",
+      "inverse-kinematics",
+      "physics",
+      "canvas"
+    ],
+    "description": "Interactive inverse kinematics simulation featuring a 20-point FABRIK chain with mouse tracking and draggable nodes.",
+    "technologies": [
+      {
+        "name": "JavaScript",
+        "tag_class": "tag-js"
+      },
+      {
+        "name": "HTML5 Canvas"
+      }
+    ],
+    "architecture": "Engineered around the Forward And Backward Reaching Inverse Kinematics (FABRIK) solver, executing iterative distance constraints and real-time pointer interaction.",
+    "vision": "Provide an accessible first-principles reference and interactive demonstration for procedural animation and joint kinematics.",
+    "links": [
+      {
+        "label": "Launch FABRIK Animation →",
+        "url": "fabrik/index.html",
+        "is_primary": true
+      }
+    ],
+    "id": "EXP_21",
+    "folder": "fabrik"
+  },
+  {
+    "$schema": "../overview.schema.json",
+    "title": "Vertex-Area Ratio Tracker",
+    "subtitle": "Interactive Geometry",
+    "date": "2026-12-11",
+    "badge": "HTML5 Canvas + JS",
+    "badge_class": "badge-cyan",
+    "categories": [
+      "geometry",
+      "graphics"
+    ],
+    "tags": [
+      "polygon",
+      "distance-ratio",
+      "math",
+      "canvas"
+    ],
+    "description": "Interactive HTML5 Canvas geometry tool that tracks pointer movement inside a poligon to compute vertex area and ratios in real time.",
+    "technologies": [
+      {
+        "name": "JavaScript",
+        "tag_class": "tag-js"
+      },
+      {
+        "name": "HTML5 Canvas"
+      }
+    ],
+    "architecture": "Engineered around real-time pointer tracking and Euclidean distance calculations on an HTML5 Canvas rendering loop.",
+    "vision": "Provide an accessible first-principles reference and interactive visual aid for geometric distance relationships and barycentric intuition.",
+    "links": [
+      {
+        "label": "Launch Inside-Shape →",
+        "url": "inside_shape/index.html",
+        "is_primary": true
+      }
+    ],
+    "id": "EXP_22",
+    "folder": "inside_shape"
+  },
+  {
+    "$schema": "../overview.schema.json",
+    "title": "Shape Animator",
+    "subtitle": "2D Keyframe & Alignment Tool",
+    "date": "2026-12-11",
+    "badge": "HTML5 Canvas + JS",
+    "badge_class": "badge-cyan",
+    "categories": [
+      "animation",
+      "graphics"
+    ],
+    "tags": [
+      "shape-animator",
+      "keyframes",
+      "vector-alignment",
+      "canvas"
+    ],
+    "description": "Interactive 2D shape drawing and keyframe animation tool with multi-point X/Y alignment, reference image overlays, and 60-frame playback controls.",
+    "technologies": [
+      {
+        "name": "JavaScript",
+        "tag_class": "tag-js"
+      },
+      {
+        "name": "HTML5 Canvas"
+      }
+    ],
+    "architecture": "Engineered around an interactive point-editing and keyframe interpolation loop with axis alignment utilities and reference image compositing.",
+    "vision": "Provide an accessible first-principles reference and interactive workspace for 2D vector shape morphing and keyframe animation.",
+    "links": [
+      {
+        "label": "Launch Shape Animator →",
+        "url": "shape_anim/index.html",
+        "is_primary": true
+      }
+    ],
+    "id": "EXP_23",
+    "folder": "shape_anim"
   }
 ]

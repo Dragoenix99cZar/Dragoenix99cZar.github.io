@@ -1,0 +1,37 @@
+{
+  "$schema": "../overview.schema.json",
+  "title": "FABRIK Chain Animation",
+  "subtitle": "Inverse Kinematics",
+  "date": "2026-12-11",
+  "badge": "HTML5 Canvas + JS",
+  "badge_class": "badge-cyan",
+  "categories": [
+    "animation",
+    "graphics"
+  ],
+  "tags": [
+    "fabrik",
+    "inverse-kinematics",
+    "physics",
+    "canvas"
+  ],
+  "description": "Interactive inverse kinematics simulation featuring a 20-point FABRIK chain with mouse tracking and draggable nodes.",
+  "technologies": [
+    {
+      "name": "JavaScript",
+      "tag_class": "tag-js"
+    },
+    {
+      "name": "HTML5 Canvas"
+    }
+  ],
+  "architecture": "Engineered around the Forward And Backward Reaching Inverse Kinematics (FABRIK) solver, executing iterative distance constraints and real-time pointer interaction.",
+  "vision": "Provide an accessible first-principles reference and interactive demonstration for procedural animation and joint kinematics.",
+  "links": [
+    {
+      "label": "Launch FABRIK Animation →",
+      "url": "index.html",
+      "is_primary": true
+    }
+  ]
+}

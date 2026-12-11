@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Canvas Triangle Distance Ratio Tracker</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 20px;
+            background-color: #f0f2f5;
+            font-family: system-ui, -apple-system, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        canvas {
+            background-color: #ffffff;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            border-radius: 8px;
+            cursor: crosshair;
+        }
+        #info {
+            margin-top: 15px;
+            font-size: 14px;
+            color: #333;
+            text-align: center;
+            line-height: 1.5;
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="myCanvas" width="800" height="800"></canvas>
+    <div id="info">Move your mouse inside the canvas to see the distance calculations and ratios.</div>
+
+<script>
+const canvas = document.getElementById('myCanvas');
+const ctx = canvas.getContext('2d');
+
+// Define the vertices of the triangle (Polygon)
+// const vertices = [
+//     { x: 300, y: 80,  label: 'A' },
+//     { x: 100, y: 400, label: 'B' },
+//     { x: 500, y: 400, label: 'C' }
+// ];
+const vertices = [
+    { x: 100, y: 180,  label: 'A' },
+    { x: 500, y: 180, label: 'B' },
+    { x: 500, y: 400, label: 'D' },
+    { x: 100, y: 400, label: 'C' }
+];
+
+// Mouse coordinates
+let mouseX = 0;
+let mouseY = 0;
+let isMouseInside = false;
+
+// Helper function to calculate distance between two points
+function getDistance(p1, p2) {
+    return Math.sqrt(Math.pow(p2.x - p1.x, 2) + Math.pow(p2.y - p1.y, 2));
+}
+
+// Track mouse movements
+canvas.addEventListener('mousemove', (event) => {
+    const rect = canvas.getBoundingClientRect();
+    mouseX = event.clientX - rect.left;
+    mouseY = event.clientY - rect.top;
+    isMouseInside = true;
+    draw();
+});
+
+canvas.addEventListener('mouseleave', () => {
+    isMouseInside = false;
+    draw();
+});
+
+function draw() {
+    // 1. Clear the canvas
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    // 2. Draw the Triangle (Polygon)
+    ctx.beginPath();
+    ctx.moveTo(vertices[0].x, vertices[0].y);
+    for (let i = 1; i < vertices.length; i++) {
+        ctx.lineTo(vertices[i].x, vertices[i].y);
+    }
+    ctx.closePath();
+    ctx.strokeStyle = '#2563eb'; // Blue outline
+    ctx.lineWidth = 3;
+    ctx.stroke();
+    ctx.fillStyle = 'rgba(37, 99, 235, 0.05)'; // Light blue fill
+    ctx.fill();
+
+    // Draw vertex labels
+    ctx.fillStyle = '#1e293b';
+    ctx.font = 'bold 16px sans-serif';
+    vertices.forEach(v => {
+        // Offset text slightly from the vertex position
+        const offsetX = v.x < 300 ? -20 : (v.x > 300 ? 10 : -5);
+        const offsetY = v.y < 250 ? -15 : 25;
+        ctx.fillText(v.label, v.x + offsetX, v.y + offsetY);
+    });
+
+    // 3. Perform tracking calculations only if mouse is interacting
+    if (isMouseInside) {
+        const mousePoint = { x: mouseX, y: mouseY };
+
+        // Calculate individual distances
+        const distances = vertices.map(v => getDistance(v, mousePoint));
+
+        // Sum the total distance
+        const sumDistance = distances.reduce((sum, d) => sum + d, 0);
+
+        // 4. Draw dotted lines, metrics, and mouse point
+        ctx.font = '12px sans-serif';
+
+        vertices.forEach((vertex, index) => {
+            const dist = distances[index];
+            const ratio = sumDistance > 0 ? (dist / sumDistance) : 0;
+
+            // Draw dotted line between vertex and mouse
+            ctx.beginPath();
+            ctx.setLineDash([4, 4]); // Creates the dotted pattern
+            ctx.moveTo(vertex.x, vertex.y);
+            ctx.lineTo(mousePoint.x, mousePoint.y);
+            ctx.strokeStyle = '#94a3b8'; // Grey line
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+            ctx.setLineDash([]); // Reset dash pattern so it doesn't affect text
+
+            // Display distance and ratio text near the midpoint of the line
+            const textX = (vertex.x + mousePoint.x) / 2 + 10;
+            const textY = (vertex.y + mousePoint.y) / 2;
+            ctx.fillStyle = '#475569';
+            ctx.fillText(`d: ${dist.toFixed(1)}px | Ratio: ${ratio.toFixed(2)}`, textX, textY);
+        });
+
+        // Draw the single point at mouse position
+        ctx.beginPath();
+        ctx.arc(mousePoint.x, mousePoint.y, 6, 0, Math.PI * 2);
+        // ctx.fillStyle = (isPointInPolygon(mousePoint, vertices))? '#44ef44' : '#ef4444'; // Red tracking dot
+        // ctx.fillStyle = (isPointInsidePoly(mousePoint, vertices))? '#44ef44' : '#ef4444'; // Red tracking dot
+        ctx.fillStyle = (isPointInNgon(mousePoint, vertices))? '#44ef44' : '#ef4444'; // Red tracking dot
+        ctx.fill();
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // 5. Draw global HUD dashboard metrics in the top left corner
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+        ctx.fillRect(10, 10, 200, 45);
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '13px sans-serif';
+        ctx.fillText(`Sum Distance: ${sumDistance.toFixed(1)}px`, 20, 36);
+    }
+}
+
+function isPointInPolygon(point, polygon) {
+    let x = point.x, y = point.y;
+    let inside = false;
+
+    // Loop through each edge of the polygon
+    for (let i = 0, j = polygon.length - 1; i < polygon.length; j = i++) {
+        let xi = polygon[i].x, yi = polygon[i].y;
+        let xj = polygon[j].x, yj = polygon[j].y;
+
+        // Check if the ray intersects the edge
+        let intersect = ((yi > y) !== (yj > y))
+            && (x < (xj - xi) * (y - yi) / (yj - yi) + xi);
+
+        // Toggle the inside variable every time an intersection is found
+        if (intersect) inside = !inside;
+    }
+
+    return inside;
+}
+
+// Function to calculate the area of a triangle formed by 3 points
+function getTriangleArea(p1, p2, p3) {
+    return Math.abs(
+        (p1.x * (p2.y - p3.y) + p2.x * (p3.y - p1.y) + p3.x * (p1.y - p2.y)) / 2.0
+    );
+}
+
+// Function to check if a mouse point is inside a triangle polygon
+function isPointInsidePoly(mousePoint, polygonVertices) {
+    const [A, B, C] = polygonVertices;
+
+    // 1. Calculate the total area of the main polygon triangle (ABC)
+    const totalArea = getTriangleArea(A, B, C);
+
+    // 2. Calculate the areas of the 3 sub-triangles formed with the mouse point (P)
+    const area1 = getTriangleArea(mousePoint, A, B); // Triangle PAB
+    const area2 = getTriangleArea(mousePoint, B, C); // Triangle PBC
+    const area3 = getTriangleArea(mousePoint, C, A); // Triangle PCA
+
+    // 3. Sum the sub-areas
+    const sumSubAreas = area1 + area2 + area3;
+
+    // 4. Compare with an epsilon threshold to avoid floating-point rounding errors
+    const epsilon = 0.1;
+    return Math.abs(totalArea - sumSubAreas) < epsilon;
+}
+
+function isPointInNgon(mousePoint, vertices) {
+    let windingNumber = 0;
+    const n = vertices.length;
+
+    for (let i = 0; i < n; i++) {
+        const v1 = vertices[i];
+        const v2 = vertices[(i + 1) % n]; // Wraps around to the first vertex at the end
+
+        // Check if the edge crosses the horizontal ray of the mouse point
+        if (v1.y <= mousePoint.y) {
+            if (v2.y > mousePoint.y) {
+                // Cross product / Signed area check (Upward crossing)
+                const isLeft = (v2.x - v1.x) * (mousePoint.y - v1.y) - (mousePoint.x - v1.x) * (v2.y - v1.y);
+                if (isLeft > 0) windingNumber++;
+            }
+        } else {
+            if (v2.y <= mousePoint.y) {
+                // Cross product / Signed area check (Downward crossing)
+                const isLeft = (v2.x - v1.x) * (mousePoint.y - v1.y) - (mousePoint.x - v1.x) * (v2.y - v1.y);
+                if (isLeft < 0) windingNumber--;
+            }
+        }
+    }
+
+    // If windingNumber is 0, the point is outside. Otherwise, it is inside.
+    return windingNumber !== 0;
+}
+
+// Initial draw to render the starting static triangle
+draw();
+</script>
+
+</body>
+</html>

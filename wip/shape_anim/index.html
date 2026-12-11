@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shape Animator & Alignment Fix</title>
+    <style>
+        body {
+            margin: 0;
+            overflow: hidden;
+            background: #121212;
+            font-family: sans-serif;
+            color: #fff;
+            user-select: none;
+        }
+        canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            display: block;
+        }
+        #ref-canvas {
+            z-index: 1;
+            pointer-events: none;
+        }
+        #canvas {
+            z-index: 2;
+        }
+        #ui-container {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            z-index: 10;
+        }
+        .panel {
+            background: rgba(0, 0, 0, 0.85);
+            padding: 12px 16px;
+            border-radius: 8px;
+            font-size: 14px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+        }
+        button {
+            background: #2563eb;
+            color: white;
+            border: none;
+            padding: 7px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+            margin-right: 4px;
+            margin-top: 5px;
+            transition: background 0.2s;
+            font-size: 12px;
+        }
+        button:hover { background: #1d4ed8; }
+        button.active { background: #dc2626; }
+        button.active:hover { background: #b91c1c; }
+        button.success { background: #10b981; }
+        button.success:hover { background: #059669; }
+        button.secondary { background: #4b5563; }
+        button.secondary:hover { background: #374151; }
+        button:disabled { background: #374151; opacity: 0.5; cursor: not-allowed; }
+
+        #timeline-container {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80%;
+            max-width: 800px;
+            background: rgba(0, 0, 0, 0.85);
+            padding: 15px 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            z-index: 10;
+        }
+        .timeline-controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .timeline-wrapper {
+            position: relative;
+            width: 100%;
+            height: 30px;
+            display: flex;
+            align-items: center;
+        }
+        input[type=range] {
+            width: 100%;
+            cursor: pointer;
+            position: absolute;
+            z-index: 2;
+            background: transparent;
+        }
+        #timeline-ticks {
+            position: absolute;
+            width: 100%;
+            height: 8px;
+            top: 11px;
+            left: 0;
+            pointer-events: none;
+            z-index: 1;
+        }
+        .status-badge {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+        .badge-record { background: #dc2626; }
+        .badge-play { background: #10b981; }
+        .badge-edit { background: #6b7280; }
+        .control-group {
+            margin-top: 8px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 13px;
+        }
+        .align-section {
+            margin-top: 8px;
+            padding-top: 8px;
+            border-top: 1px solid rgba(255,255,255,0.15);
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="ref-canvas"></canvas>
+    <canvas id="canvas"></canvas>
+
+    <div id="ui-container">
+        <div class="panel">
+            <strong>Shape Animator</strong><br>
+            Mode: <span id="mode-badge" class="status-badge badge-edit">Edit / Free Draw</span>
+            <div style="margin-top: 8px;">
+                <button id="btn-mode">Switch to Record Mode</button>
+                <button id="btn-reset">Reset Points</button>
+            </div>
+        </div>
+
+        <div class="panel" id="rec-panel" style="display:none;">
+            <strong>Keyframe Recording</strong><br>
+            <div style="margin-top: 6px;">
+                <button class="success" id="btn-snapshot">📸 Snapshot Frame</button>
+                <button class="secondary" id="btn-copy">📋 Copy</button>
+                <button class="secondary" id="btn-paste" disabled>📥 Paste</button>
+            </div>
+
+            <div class="align-section" id="align-panel">
+                <strong>Selected Points Alignment</strong><br>
+                <div style="font-size: 11px; color: #aaa; margin-bottom: 3px;">Vertical (X-Axis):</div>
+                <button class="secondary" id="btn-align-v-avg" disabled>Average X</button>
+                <button class="secondary" id="btn-align-v-anc" disabled>Anchored X</button>
+
+                <div style="font-size: 11px; color: #aaa; margin-top: 6px; margin-bottom: 3px;">Horizontal (Y-Axis):</div>
+                <button class="secondary" id="btn-align-h-avg" disabled>Average Y</button>
+                <button class="secondary" id="btn-align-h-anc" disabled>Anchored Y</button>
+            </div>
+
+            <div style="margin-top: 8px;">
+                <button class="secondary" id="btn-clear-sel" style="font-size: 11px; padding: 4px 8px;">✖ Clear Selection</button>
+            </div>
+            <div style="margin-top: 6px;">
+                <label style="font-size: 12px; cursor: pointer;">
+                    <input type="checkbox" id="onion-skin-toggle" checked style="vertical-align: middle;"> Show Dotted Lines
+                </label>
+            </div>
+            <div style="margin-top: 6px; font-size: 13px;">
+                Recorded Keyframes: <span id="keyframe-count">0</span><br>
+                Selected Points: <span id="selection-count">0</span>
+            </div>
+        </div>
+
+        <div class="panel">
+            <strong>Reference Image Overlay</strong>
+            <div class="control-group">
+                <input type="file" id="image-loader" accept="image/*" style="font-size: 12px;">
+            </div>
+            <div class="control-group">
+                <label>Opacity: <input type="range" id="opacity-range" min="0" max="1" step="0.05" value="0.4" style="width: 120px; vertical-align: middle;"></label>
+                <button id="btn-clear-img" style="padding: 4px 8px; font-size: 11px; margin:0;">Remove</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="timeline-container">
+        <div class="timeline-controls">
+            <div>
+                <button id="btn-play" disabled>Play Animation</button>
+                <span style="font-size: 14px;">Frame: <strong id="current-frame-label">1</strong> / <span id="max-frame-label">60</span></span>
+            </div>
+            <div>
+                <label style="font-size: 13px;">Speed: <input type="range" id="speed-range" min="0.2" max="3" step="0.1" value="1" style="width: 100px; vertical-align: middle;"></label>
+            </div>
+        </div>
+        <div class="timeline-wrapper">
+            <canvas id="timeline-ticks" height="8"></canvas>
+            <input type="range" id="timeline" min="1" max="60" value="1">
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+
+        const refCanvas = document.getElementById('ref-canvas');
+        const refCtx = refCanvas.getContext('2d');
+
+        const tickCanvas = document.getElementById('timeline-ticks');
+        const tickCtx = tickCanvas.getContext('2d');
+
+        function resize() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            refCanvas.width = window.innerWidth;
+            refCanvas.height = window.innerHeight;
+            drawReferenceImage();
+            updateTimelineTicks();
+        }
+        window.addEventListener('resize', resize);
+
+        const numPoints = 20;
+        const totalFrames = 60;
+        let points = [];
+        let keyframes = {};
+        let clipboard = null;
+        let selectedIndices = [];
+
+        let appMode = 'edit';
+        let currentFrame = 1;
+        let isPlaying = false;
+        let playProgress = 1;
+
+        let draggedPoint = null;
+        let isDraggingSelection = false;
+        let dragStartX = 0, dragStartY = 0;
+        const dragThreshold = 25;
+
+        let refImage = null;
+        let refOpacity = 0.4;
+        let imgScale = 1;
+        let imgX = 0, imgY = 0;
+
+        function initDefaultShape(cx, cy, radius) {
+            const arr = [];
+            for (let i = 0; i < numPoints; i++) {
+                const angle = (i / numPoints) * Math.PI * 2;
+                arr.push({
+                    x: cx + Math.cos(angle) * radius,
+                    y: cy + Math.sin(angle) * radius
+                });
+            }
+            return arr;
+        }
+
+        const timelineEl = document.getElementById('timeline');
+        const currentFrameLabel = document.getElementById('current-frame-label');
+        const modeBadge = document.getElementById('mode-badge');
+        const btnMode = document.getElementById('btn-mode');
+        const recPanel = document.getElementById('rec-panel');
+        const btnPlay = document.getElementById('btn-play');
+        const btnPaste = document.getElementById('btn-paste');
+
+        const btnAlignVAvg = document.getElementById('btn-align-v-avg');
+        const btnAlignVAnc = document.getElementById('btn-align-v-anc');
+        const btnAlignHAvg = document.getElementById('btn-align-h-avg');
+        const btnAlignHAnc = document.getElementById('btn-align-h-anc');
+
+        const keyframeCountEl = document.getElementById('keyframe-count');
+        const selectionCountEl = document.getElementById('selection-count');
+        const opacityRange = document.getElementById('opacity-range');
+        const onionSkinToggle = document.getElementById('onion-skin-toggle');
+
+        timelineEl.max = totalFrames;
+        document.getElementById('max-frame-label').innerText = totalFrames;
+
+        // Prevent UI panel clicks from bubbling down to canvas selection handler
+        document.getElementById('ui-container').addEventListener('mousedown', (e) => {
+            e.stopPropagation();
+        });
+
+        // Button Event Listeners Setup
+        btnMode.addEventListener('click', toggleMode);
+        document.getElementById('btn-reset').addEventListener('click', clearCurrentFrame);
+        document.getElementById('btn-snapshot').addEventListener('click', snapshotFrame);
+        document.getElementById('btn-copy').addEventListener('click', copyFrameData);
+        btnPaste.addEventListener('click', pasteFrameData);
+        document.getElementById('btn-clear-sel').addEventListener('click', clearSelection);
+        document.getElementById('btn-clear-img').addEventListener('click', clearImage);
+        btnPlay.addEventListener('click', togglePlay);
+
+        // Alignment button listeners
+        btnAlignVAvg.addEventListener('click', () => alignPoints('v-avg'));
+        btnAlignVAnc.addEventListener('click', () => alignPoints('v-anchor'));
+        btnAlignHAvg.addEventListener('click', () => alignPoints('h-avg'));
+        btnAlignHAnc.addEventListener('click', () => alignPoints('h-anchor'));
+
+        function updateAlignmentButtonsState() {
+            const hasMultiple = selectedIndices.length >= 2;
+            btnAlignVAvg.disabled = !hasMultiple;
+            btnAlignVAnc.disabled = !hasMultiple;
+            btnAlignHAvg.disabled = !hasMultiple;
+            btnAlignHAnc.disabled = !hasMultiple;
+        }
+
+        function updateTimelineTicks() {
+            tickCanvas.width = tickCanvas.offsetWidth;
+            tickCanvas.height = 8;
+            tickCtx.clearRect(0, 0, tickCanvas.width, tickCanvas.height);
+
+            const recordedFrames = Object.keys(keyframes).map(Number);
+            if (recordedFrames.length === 0) return;
+
+            tickCtx.fillStyle = '#10b981';
+            recordedFrames.forEach(f => {
+                const pct = (f - 1) / (totalFrames - 1);
+                const x = pct * (tickCanvas.width - 6);
+                tickCtx.fillRect(x, 0, 3, 8);
+            });
+        }
+
+        document.getElementById('image-loader').addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (event) => {
+                const img = new Image();
+                img.onload = () => {
+                    refImage = img;
+                    const hRatio = canvas.width / img.width;
+                    const vRatio = canvas.height / img.height;
+                    imgScale = Math.min(hRatio, vRatio) * 0.8;
+                    imgX = (canvas.width - img.width * imgScale) / 2;
+                    imgY = (canvas.height - img.height * imgScale) / 2;
+                    drawReferenceImage();
+                };
+                img.src = event.target.result;
+            };
+            reader.readAsDataURL(file);
+        });
+
+        opacityRange.addEventListener('input', (e) => {
+            refOpacity = parseFloat(e.target.value);
+            drawReferenceImage();
+        });
+
+        function clearImage() {
+            refImage = null;
+            document.getElementById('image-loader').value = '';
+            refCtx.clearRect(0, 0, refCanvas.width, refCanvas.height);
+        }
+
+        function drawReferenceImage() {
+            refCtx.clearRect(0, 0, refCanvas.width, refCanvas.height);
+            if (!refImage) return;
+
+            refCtx.save();
+            refCtx.globalAlpha = refOpacity;
+            refCtx.drawImage(
+                refImage,
+                0, 0, refImage.width, refImage.height,
+                imgX, imgY, refImage.width * imgScale, refImage.height * imgScale
+            );
+            refCtx.restore();
+        }
+
+        resize();
+        points = initDefaultShape(canvas.width / 2, canvas.height / 2, 120);
+
+        timelineEl.addEventListener('input', (e) => {
+            if (isPlaying) togglePlay();
+            currentFrame = parseInt(e.target.value);
+            currentFrameLabel.innerText = currentFrame;
+            loadFrameState(currentFrame);
+        });
+
+        function toggleMode() {
+            if (appMode === 'edit') {
+                appMode = 'record';
+                modeBadge.className = 'status-badge badge-record';
+                modeBadge.innerText = 'Record Mode';
+                btnMode.innerText = 'Switch to Edit Mode';
+                btnMode.classList.add('active');
+                recPanel.style.display = 'block';
+                btnPlay.disabled = false;
+
+                if (Object.keys(keyframes).length === 0) {
+                    snapshotFrame();
+                }
+            } else {
+                appMode = 'edit';
+                modeBadge.className = 'status-badge badge-edit';
+                modeBadge.innerText = 'Edit / Free Draw';
+                btnMode.innerText = 'Switch to Record Mode';
+                btnMode.classList.remove('active');
+                recPanel.style.display = 'none';
+                if (isPlaying) togglePlay();
+            }
+        }
+
+        function togglePlay() {
+            if (Object.keys(keyframes).length < 2) {
+                alert("Please record at least 2 keyframes across the timeline before playing!");
+                return;
+            }
+            isPlaying = !isPlaying;
+            if (isPlaying) {
+                appMode = 'play';
+                modeBadge.className = 'status-badge badge-play';
+                modeBadge.innerText = 'Playback Mode';
+                btnPlay.innerText = 'Pause';
+                playProgress = currentFrame;
+            } else {
+                appMode = 'record';
+                modeBadge.className = 'status-badge badge-record';
+                modeBadge.innerText = 'Record Mode';
+                btnPlay.innerText = 'Play Animation';
+            }
+        }
+
+        function snapshotFrame() {
+            keyframes[currentFrame] = points.map(p => ({ x: p.x, y: p.y }));
+            keyframeCountEl.innerText = Object.keys(keyframes).length;
+            updateTimelineTicks();
+        }
+
+        function copyFrameData() {
+            clipboard = points.map(p => ({ x: p.x, y: p.y }));
+            btnPaste.disabled = false;
+        }
+
+        function pasteFrameData() {
+            if (!clipboard) return;
+            points = clipboard.map(p => ({ x: p.x, y: p.y }));
+            snapshotFrame();
+        }
+
+        function clearSelection() {
+            selectedIndices = [];
+            selectionCountEl.innerText = 0;
+            updateAlignmentButtonsState();
+        }
+
+        function alignPoints(type) {
+            console.log(`[ALIGN TRIGGERED] Type: ${type}, Selected Indices:`, selectedIndices);
+
+            if (selectedIndices.length < 2) {
+                console.warn("[ALIGN ABORTED] Fewer than 2 points selected.");
+                return;
+            }
+
+            if (type === 'v-avg') {
+                let sumX = 0;
+                selectedIndices.forEach(idx => sumX += points[idx].x);
+                const avgX = sumX / selectedIndices.length;
+                selectedIndices.forEach(idx => points[idx].x = avgX);
+            }
+            else if (type === 'v-anchor') {
+                const anchorX = points[selectedIndices[0]].x;
+                selectedIndices.forEach(idx => points[idx].x = anchorX);
+            }
+            else if (type === 'h-avg') {
+                let sumY = 0;
+                selectedIndices.forEach(idx => sumY += points[idx].y);
+                const avgY = sumY / selectedIndices.length;
+                selectedIndices.forEach(idx => points[idx].y = avgY);
+            }
+            else if (type === 'h-anchor') {
+                const anchorY = points[selectedIndices[0]].y;
+                selectedIndices.forEach(idx => points[idx].y = anchorY);
+            }
+
+            if (appMode === 'record') {
+                snapshotFrame();
+            }
+        }
+
+        function getNearestKeyframePoints() {
+            const sortedFrames = Object.keys(keyframes).map(Number).sort((a,b) => a - b);
+            if (sortedFrames.length === 0) return null;
+            if (keyframes[currentFrame]) return keyframes[currentFrame];
+
+            let nearestFrame = sortedFrames[0];
+            let minDiff = Math.abs(currentFrame - nearestFrame);
+
+            for (let i = 1; i < sortedFrames.length; i++) {
+                const diff = Math.abs(currentFrame - sortedFrames[i]);
+                if (diff < minDiff) {
+                    minDiff = diff;
+                    nearestFrame = sortedFrames[i];
+                }
+            }
+            return keyframes[nearestFrame];
+        }
+
+        function loadFrameState(frameNum) {
+            if (keyframes[frameNum]) {
+                points = keyframes[frameNum].map(p => ({ x: p.x, y: p.y }));
+                return;
+            }
+
+            const sortedFrames = Object.keys(keyframes).map(Number).sort((a,b) => a - b);
+            if (sortedFrames.length === 0) return;
+
+            let prev = sortedFrames[0];
+            let next = sortedFrames[sortedFrames.length - 1];
+
+            for (let i = 0; i < sortedFrames.length; i++) {
+                if (sortedFrames[i] <= frameNum) prev = sortedFrames[i];
+                if (sortedFrames[i] >= frameNum) {
+                    next = sortedFrames[i];
+                    break;
+                }
+            }
+
+            if (prev === next || keyframes[prev] === keyframes[next]) {
+                points = keyframes[prev].map(p => ({ x: p.x, y: p.y }));
+                return;
+            }
+
+            const t = (frameNum - prev) / (next - prev);
+            const pA = keyframes[prev];
+            const pB = keyframes[next];
+
+            for (let i = 0; i < numPoints; i++) {
+                points[i].x = pA[i].x + (pB[i].x - pA[i].x) * t;
+                points[i].y = pA[i].y + (pB[i].y - pA[i].y) * t;
+            }
+        }
+
+        function clearCurrentFrame() {
+            points = initDefaultShape(canvas.width / 2, canvas.height / 2, 120);
+            selectedIndices = [];
+            selectionCountEl.innerText = 0;
+            updateAlignmentButtonsState();
+            if (appMode === 'record') snapshotFrame();
+        }
+
+        window.addEventListener('mousedown', (e) => {
+            if (appMode === 'play') return;
+
+            let clickedIndex = -1;
+            for (let i = 0; i < points.length; i++) {
+                const dx = points[i].x - e.clientX;
+                const dy = points[i].y - e.clientY;
+                if (Math.sqrt(dx * dx + dy * dy) < dragThreshold) {
+                    clickedIndex = i;
+                    break;
+                }
+            }
+
+            if (e.ctrlKey || e.metaKey) {
+                if (clickedIndex !== -1) {
+                    const existingIdx = selectedIndices.indexOf(clickedIndex);
+                    if (existingIdx !== -1) {
+                        selectedIndices.splice(existingIdx, 1);
+                    } else {
+                        selectedIndices.push(clickedIndex);
+                    }
+                    selectionCountEl.innerText = selectedIndices.length;
+                    updateAlignmentButtonsState();
+                }
+            } else {
+                if (clickedIndex !== -1) {
+                    if (selectedIndices.includes(clickedIndex)) {
+                        isDraggingSelection = true;
+                    } else {
+                        selectedIndices = [clickedIndex];
+                        selectionCountEl.innerText = 1;
+                        updateAlignmentButtonsState();
+                        draggedPoint = clickedIndex;
+                    }
+                } else {
+                    selectedIndices = [];
+                    selectionCountEl.innerText = 0;
+                    updateAlignmentButtonsState();
+                }
+            }
+
+            dragStartX = e.clientX;
+            dragStartY = e.clientY;
+        });
+
+        window.addEventListener('mousemove', (e) => {
+            if (appMode === 'play') return;
+
+            const dx = e.clientX - dragStartX;
+            const dy = e.clientY - dragStartY;
+
+            if (isDraggingSelection && selectedIndices.length > 0) {
+                selectedIndices.forEach(idx => {
+                    points[idx].x += dx;
+                    points[idx].y += dy;
+                });
+            } else if (draggedPoint !== null) {
+                points[draggedPoint].x = e.clientX;
+                points[draggedPoint].y = e.clientY;
+            }
+
+            dragStartX = e.clientX;
+            dragStartY = e.clientY;
+        });
+
+        window.addEventListener('mouseup', () => {
+            if ((draggedPoint !== null || isDraggingSelection) && appMode === 'record') {
+                snapshotFrame();
+            }
+            draggedPoint = null;
+            isDraggingSelection = false;
+        });
+
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            if (isPlaying) {
+                const speed = parseFloat(document.getElementById('speed-range').value);
+                playProgress += 0.4 * speed;
+                if (playProgress > totalFrames) {
+                    playProgress = 1;
+                }
+                currentFrame = Math.round(playProgress);
+                timelineEl.value = currentFrame;
+                currentFrameLabel.innerText = currentFrame;
+                loadFrameState(currentFrame);
+            }
+
+            // Draw Dotted Guide Lines (Onion Skin)
+            if (appMode === 'record' && onionSkinToggle.checked && !keyframes[currentFrame]) {
+                const targetKfY = getNearestKeyframePoints();
+                if (targetKfY) {
+                    ctx.save();
+                    ctx.strokeStyle = 'rgba(6, 182, 212, 0.5)';
+                    ctx.lineWidth = 1.5;
+                    ctx.setLineDash([4, 4]);
+                    for (let i = 0; i < numPoints; i++) {
+                        ctx.beginPath();
+                        ctx.moveTo(points[i].x, points[i].y);
+                        ctx.lineTo(targetKfY[i].x, targetKfY[i].y);
+                        ctx.stroke();
+                    }
+                    ctx.restore();
+                }
+            }
+
+            // Draw shape loop
+            ctx.beginPath();
+            ctx.moveTo(points[0].x, points[0].y);
+            for (let i = 1; i < numPoints; i++) {
+                ctx.lineTo(points[i].x, points[i].y);
+            }
+            ctx.closePath();
+
+            ctx.fillStyle = 'rgba(59, 130, 246, 0.2)';
+            ctx.fill();
+            ctx.strokeStyle = '#3b82f6';
+            ctx.lineWidth = 4;
+            ctx.lineJoin = 'round';
+            ctx.stroke();
+
+            // Draw nodes
+            points.forEach((p, index) => {
+                ctx.beginPath();
+                const isSelected = selectedIndices.includes(index);
+                const radius = index === 0 ? 7 : 5;
+                ctx.arc(p.x, p.y, isSelected ? radius + 3 : radius, 0, Math.PI * 2);
+
+                if (isSelected) {
+                    ctx.fillStyle = '#ec4899'; // Magenta for selected points
+                } else {
+                    ctx.fillStyle = index === 0 ? '#f59e0b' : '#ffffff';
+                }
+
+                ctx.fill();
+                ctx.lineWidth = isSelected ? 3 : 2;
+                ctx.strokeStyle = isSelected ? '#ffffff' : '#121212';
+                ctx.stroke();
+            });
+
+            requestAnimationFrame(animate);
+        }
+
+        animate();
+    </script>
+</body>
+</html>

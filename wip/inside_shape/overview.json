@@ -1,0 +1,37 @@
+{
+  "$schema": "../overview.schema.json",
+  "title": "Vertex-Area Ratio Tracker",
+  "subtitle": "Interactive Geometry",
+  "date": "2026-12-11",
+  "badge": "HTML5 Canvas + JS",
+  "badge_class": "badge-cyan",
+  "categories": [
+    "geometry",
+    "graphics"
+  ],
+  "tags": [
+    "polygon",
+    "distance-ratio",
+    "math",
+    "canvas"
+  ],
+  "description": "Interactive HTML5 Canvas geometry tool that tracks pointer movement inside a poligon to compute vertex area and ratios in real time.",
+  "technologies": [
+    {
+      "name": "JavaScript",
+      "tag_class": "tag-js"
+    },
+    {
+      "name": "HTML5 Canvas"
+    }
+  ],
+  "architecture": "Engineered around real-time pointer tracking and Euclidean distance calculations on an HTML5 Canvas rendering loop.",
+  "vision": "Provide an accessible first-principles reference and interactive visual aid for geometric distance relationships and barycentric intuition.",
+  "links": [
+    {
+      "label": "Launch Inside-Shape →",
+      "url": "index.html",
+      "is_primary": true
+    }
+  ]
+}
