@@ -1112,6 +1112,104 @@
       border: 3px solid var(--border-color);
       box-shadow: var(--shadow-md);
     }
+
+    /* === Floating B.S. Calendar WASM Widget === */
+    .bs-hud-wrapper {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 10px;
+      font-family: var(--font-mono, "JetBrains Mono", monospace);
+    }
+
+    .bs-hud-toggle {
+      background: var(--surface-color, #11161f);
+      color: var(--text-primary, #f8fafc);
+      border: 2px solid var(--border-color, #334155);
+      box-shadow: 4px 4px 0px var(--accent-color, #3b82f6);
+      padding: 8px 14px;
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+    }
+
+    .bs-hud-toggle:hover {
+      transform: translate(-1px, -1px);
+      box-shadow: 5px 5px 0px var(--accent-color, #3b82f6);
+    }
+
+    .bs-hud-toggle:active {
+      transform: translate(2px, 2px);
+      box-shadow: 2px 2px 0px var(--accent-color, #3b82f6);
+    }
+
+    .bs-hud-panel {
+      display: none;
+      flex-direction: column;
+      background: var(--surface-color, #0f172a);
+      border: 2px solid var(--border-color, #334155);
+      box-shadow: 6px 6px 0px var(--accent-color, #3b82f6);
+      padding: 8px;
+    }
+
+    .bs-hud-panel.open {
+      display: flex;
+    }
+
+    .bs-hud-status {
+      font-size: 0.72rem;
+      color: var(--text-secondary, #94a3b8);
+      padding: 6px 6px 2px;
+      border-top: 1px dashed var(--border-color, #334155);
+      margin-top: 6px;
+      text-align: center;
+    }
+
+    /* Match <bs-calendar> internals to your portfolio's Neo-Brutalist Dark Theme */
+    bs-calendar.portfolio-theme {
+      width: 290px;
+      --bs-font: var(--font-mono, "JetBrains Mono", monospace);
+      --bs-bg: transparent;
+      --bs-border: var(--border-color, #334155);
+      --bs-shadow: none;
+      --bs-text: var(--text-primary, #f8fafc);
+      --bs-muted: var(--text-secondary, #94a3b8);
+      --bs-btn-bg: #1e293b;
+      --bs-btn-hover: #334155;
+      --bs-cell-bg: #111827;
+      --bs-cell-border: #1f2937;
+      --bs-cell-hover: #1e293b;
+      --bs-today-bg: var(--accent-color, #3b82f6);
+      --bs-today-text: #ffffff;
+      --bs-today-sub: #dbeafe;
+      --bs-accent: #60a5fa;
+      --bs-selected-bg: #1e3a8a;
+      --bs-selected-text: #ffffff;
+      --bs-selected-sub: #bfdbfe;
+      --bs-sat: #f87171;
+    }
+
+    @media (max-width: 480px) {
+      .bs-hud-wrapper {
+        right: 12px;
+        bottom: 12px;
+      }
+      bs-calendar.portfolio-theme {
+        width: 265px;
+      }
+    }
+
   </style>
 </head>
 
@@ -1184,7 +1282,7 @@
           <div class="metric-label">Visual Demos & Prototypes</div>
         </div>
         <div class="metric-card">
-          <div class="metric-val">21</div>
+          <div class="metric-val">23</div>
           <div class="metric-label">WIP Research Engines</div>
         </div>
       </div>
@@ -1857,7 +1955,8 @@
       <a href="./index_v2.html">v2</a> |
       <a href="./index_v3.html">v3</a> |
       <a href="./index_v4.html">v4</a> |
-      <a href="./index_v5.html">v5</a>
+      <a href="./index_v5.html">v5</a> |
+      <a href="./index_v6.html">v6</a>
     </div>
 
     <p style="font-size: 0.75rem; margin-top: 16px; color: #505d70;">
@@ -2065,6 +2164,38 @@
       });
     }
   </script>
+
+  <!-- Floating Bikram Sambat Calendar (Rust + WASM) -->
+  <div class="bs-hud-wrapper" id="bs-hud">
+    <div class="bs-hud-panel" id="bs-hud-panel">
+      <bs-calendar class="portfolio-theme" id="portfolio-bs-cal"></bs-calendar>
+      <div class="bs-hud-status" id="bs-hud-status">B.S. Calendar • Click date</div>
+    </div>
+    <button type="button" class="bs-hud-toggle" id="bs-hud-toggle" aria-expanded="false">
+      <span>📅 Calender</span>
+      <!-- <span>📅 B.S. CAL</span> -->
+      <!-- <span style="opacity: 0.7; font-size: 0.7rem;">[WASM]</span> -->
+    </button>
+  </div>
+
+  <script type="module" src="./calender/bs-calendar.js"></script>
+  <script type="module">
+    const toggleBtn = document.getElementById("bs-hud-toggle");
+    const panel = document.getElementById("bs-hud-panel");
+    const cal = document.getElementById("portfolio-bs-cal");
+    const statusEl = document.getElementById("bs-hud-status");
+
+    toggleBtn.addEventListener("click", () => {
+      const isOpen = panel.classList.toggle("open");
+      toggleBtn.setAttribute("aria-expanded", String(isOpen));
+    });
+
+    cal.addEventListener("date-select", (e) => {
+      const { bs, ad, weekday } = e.detail;
+      statusEl.textContent = `${bs} B.S. → ${ad} (${weekday.slice(0, 3)})`;
+    });
+  </script>
+
 
 </body>
 

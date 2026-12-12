@@ -1,5 +1,5 @@
 // nep_cal.c
-#define ANCHOR_BS_YEAR 1970
+#define ANCHOR_BS_YEAR 1970 // 1970-01-01 Sunday 1913-04-13
 
 // Simplified lookup matrix for demonstration (include full table here)
 const int BS_DATA[131][12] = {
@@ -169,24 +169,24 @@ int is_ad_leap(int year) {
 __attribute__((visibility("default")))
 int btoa(int bs_year, int bs_month, int bs_day) {
     int total_days = count_total_days_bs(bs_year, bs_month, bs_day);
-    
+
     // 1913-04-13 epoch base day addition
     int ad_year = 1913;
     int ad_month = 4;
     int ad_day = 13;
-    
+
     // Add total_days to the anchor date using standard C Gregorian math
     ad_day += total_days;
-    
+
     int m_days[] = {0, 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};
-    
+
     while (1) {
         int leap = is_ad_leap(ad_year);
         int days_in_cur_month = m_days[ad_month];
         if (ad_month == 2 && leap) days_in_cur_month = 29;
-        
+
         if (ad_day <= days_in_cur_month) break;
-        
+
         ad_day -= days_in_cur_month;
         ad_month++;
         if (ad_month > 12) {
@@ -194,7 +194,7 @@ int btoa(int bs_year, int bs_month, int bs_day) {
             ad_year++;
         }
     }
-    
+
     return (ad_year * 10000) + (ad_month * 100) + ad_day;
 }
 
@@ -203,7 +203,7 @@ __attribute__((visibility("default")))
 int atob(int year, int month, int day) {
     int m_days[] = {0, 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};
     int target_days = day;
-    
+
     for (int yr = 1913; yr < year; yr++) {
         target_days += is_ad_leap(yr) ? 366 : 365;
     }
@@ -212,12 +212,12 @@ int atob(int year, int month, int day) {
         if (mo == 2 && is_ad_leap(year)) days = 29;
         target_days += days;
     }
-    
+
     int total_days = target_days - 103; // Anchor offset for 1913-04-13
-    
+
     int bs_year = ANCHOR_BS_YEAR;
     int y_idx = 0;
-    
+
     while (1) {
         int year_total_days = 0;
         for (int m = 0; m < 12; m++) {
@@ -228,7 +228,7 @@ int atob(int year, int month, int day) {
         y_idx++;
         bs_year++;
     }
-    
+
     int bs_month = 1;
     int m_idx = 0;
     while (1) {
@@ -238,7 +238,7 @@ int atob(int year, int month, int day) {
         m_idx++;
         bs_month++;
     }
-    
+
     int bs_day = total_days + 1;
     return (bs_year * 10000) + (bs_month * 100) + bs_day;
 }
