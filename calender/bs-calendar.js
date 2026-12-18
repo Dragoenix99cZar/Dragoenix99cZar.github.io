@@ -310,7 +310,7 @@ class BsCalendar extends HTMLElement {
             type="text"
             id="month-jump"
             class="month-input"
-            value="${grid.month_name} ${grid.bs_year}"
+            value="${grid.month_name} ${grid.bs_year} ✏️"
             aria-label="Jump to month and year (M-YYYY)"
             title="Click to type M-YYYY (e.g. 8-2083) and press Enter"
           />
