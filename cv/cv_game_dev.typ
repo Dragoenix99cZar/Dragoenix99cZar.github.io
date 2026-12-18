@@ -87,7 +87,7 @@
 
 #section("PROFESSIONAL SUMMARY")
 
-Senior Game and Software Engineer with 6+ years of professional experience and 5+ years of deep Unity3D and C\# work, having shipped and contributed to *30+ interactive applications* across PC, mobile, standalone VR/AR headsets, and browser runtimes. Strong in component-driven modular architecture, state machines, object-pooling memory management, and performance-budgeted gameplay systems. Experienced in making architectural decisions for production codebases, collaborating across multi-disciplinary teams (Growth, Art, Sound, UI, QA, and clinical stakeholders), and mentoring developers through onboarding, training, and recruitment support. Complemented by Unreal Engine 5 (C++/Blueprints) production work and low-level systems study in C++ and Rust/WebAssembly, which informs a performance-first approach to game code.
+Senior Game and Software Engineer with 6+ years of professional experience and 5+ years of deep Unity3D and C\# work, having shipped and contributed to *30+ interactive applications* across PC, mobile, standalone VR/AR headsets, and browser runtimes. Strong in component-driven modular architecture, state machines, object-pooling memory management, performance-budgeted gameplay systems, and automated 3D/GenAI production pipelines. Experienced in making architectural decisions for production codebases, collaborating across multi-disciplinary teams (Growth, Art, Sound, UI, QA, and clinical stakeholders), and mentoring developers through onboarding, training, and recruitment support. Complemented by Unreal Engine 5 (C++/Blueprints) production work and low-level systems study in C++ and Rust/WebAssembly, which informs a performance-first approach to game code.
 
 #section("CORE COMPETENCIES")
 
@@ -119,23 +119,31 @@ Senior Game and Software Engineer with 6+ years of professional experience and 5
   "Dec 2022 – Nov 2025 · Kathmandu, Nepal",
 )[
   #bullet[
-    Architected and developed scalable gameplay features and core mechanics in *Unity3D and Unreal Engine 5* (including Blueprints and Actors), working within production-oriented source control, review, and release workflows.
+    Engineered an end-to-end automated 3D and generative AI video production pipeline in *Python 3.11* (Pydantic v2 payload validation, `bpy` Cycles/EEVEE & Sequencer automation, FFmpeg/Kdenlive compositing, and Google GenAI / FAL.ai / ComfyUI / NVIDIA Audio2Face workflows).
   ]
 
   #bullet[
-    Engineered a real-world sandbox application with mesh generation and streaming pipelines for satellite-fetched building and elevation data, supporting player-built worlds on real terrain.
+    Designed and built modular software features and core application systems in *C\# and C++* (Unity3D and Unreal Engine 5), following production source-control, code-review, and release workflows.
   ]
 
   #bullet[
-    Integrated front-end gameplay systems with back-end player achievement and progress-tracking web applications through web API integration to support social and competitive engagement.
+    Built async orchestration, service, and delivery layers using `asyncio`, `aiohttp`, `aiosqlite`, `ThreadPoolExecutor`, `asyncio.Semaphore`, FastAPI/Uvicorn, gRPC/protobuf stubs, JWT/multipart clients, `tenacity` retries, Invoke/Poetry tooling, and S3 multipart uploads (`boto3` / `TransferConfig`) with CloudFront and API telemetry callbacks.
   ]
 
   #bullet[
-    Mentored developers and trained new recruits—including Growth team members on Unreal Engine 5 rendering video generation and Blender 3D environment prop creation—while supporting engineering hiring and onboarding.
+    Engineered data processing, mesh generation, and streaming pipelines for real-world satellite and elevation datasets to power large-scale interactive terrain applications.
   ]
 
   #bullet[
-    Collaborated across Growth, Art, Sound, UI, and QA teams using Git, Jira, AWS CodeCommit, and CDN deployment workflows to keep builds shippable and code quality consistent.
+    Integrated client applications with back-end web services and APIs to track user progress, achievements, and social/competitive features.
+  ]
+
+  #bullet[
+    Mentored engineers and trained new team members—including Growth staff on tooling, rendering workflows, and 3D asset creation in Blender—while contributing to recruitment and onboarding.
+  ]
+
+  #bullet[
+    Collaborated across engineering, product/Growth, design, and QA teams using Git, Jira, AWS CodeCommit, and CDN deployments to maintain release readiness and code quality.
   ]
 ]
 
@@ -240,26 +248,26 @@ Perception · Pathfinding · FPS Mechanics
     Unity3D (5+ years) \
     C\# (Async, LINQ, Unity API) \
     Unreal Engine 5 (C++/Blueprints) \
-    Blender \
+    Blender (`bpy` Cycles/EEVEE) \
     Procedural Generation
   ],
 
   [
-    *Architecture* \
+    *Architecture & Async* \
     Component-driven design \
-    State machines \
-    ScriptableObject workflows \
-    Object pooling \
-    Data-oriented thinking (zero-copy memory pipelines)
+    State machines · ScriptableObjects \
+    Object pooling · Zero-copy patterns \
+    Python 3.11 (`asyncio`, `aiohttp`, `aiosqlite`) \
+    Pydantic v2 · FastAPI · gRPC
   ],
 
   [
-    *Languages* \
-    C\# · C++ · C \
-    Rust · Python \
-    JavaScript \
-    Go · Java \
-    PowerShell · FFmpeg scripting
+    *Languages & Media* \
+    C\# · C++ · C · Rust · Python \
+    JavaScript · Go · Java · PowerShell \
+    FFmpeg / ffprobe · Kdenlive \
+    Google GenAI · FAL.ai \
+    ComfyUI · NVIDIA Audio2Face
   ],
 
   [
@@ -271,12 +279,11 @@ Perception · Pathfinding · FPS Mechanics
   ],
 
   [
-    *Tools & Infrastructure* \
+    *Tools & Cloud* \
     Git · GitHub · GitLab \
-    AWS CodeCommit · CDN \
-    Jira · Confluence · Trello \
-    Web API Integration \
-    Progressive Web Apps
+    AWS S3 (`boto3` multipart) · CloudFront \
+    AWS CodeCommit · `tenacity` · Invoke/Poetry \
+    Jira · Confluence · Trello
   ],
 
   [

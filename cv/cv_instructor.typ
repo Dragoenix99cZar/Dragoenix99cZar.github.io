@@ -76,7 +76,7 @@
 
 #section("PROFESSIONAL SUMMARY")
 
-Computer Engineer (First-Division B.E.) with 6+ years of hands-on software engineering experience and a published research background, seeking a Teaching Assistant or Lab Instructor role. Experienced in breaking down complex technical concepts, leading practical onboarding and training sessions, guiding team members through real-world projects, and maintaining structured, reliable development workflows across C\#, C++, Python, Rust/WebAssembly, and interactive systems. Eager to support faculty, lead lab and practical sessions, assist students with assignments and projects, and foster an engaging, disciplined learning environment.
+Computer Engineer (First-Division B.E.) with 6+ years of hands-on software engineering experience and a published research background, seeking a Teaching Assistant or Lab Instructor role. Experienced in breaking down complex technical concepts, leading practical onboarding and training sessions, guiding team members through real-world projects, and maintaining structured, reliable development workflows across C\#, C++, Python, Rust/WebAssembly, automated 3D/AI pipelines, and interactive systems. Eager to support faculty, lead lab and practical sessions, assist students with assignments and projects, and foster an engaging, disciplined learning environment.
 
 #section("CORE COMPETENCIES")
 
@@ -93,7 +93,7 @@ Computer Engineer (First-Division B.E.) with 6+ years of hands-on software engin
   [*Core CS & Programming* \
    C\# · C++ · C · Python · Rust/WASM \
    Algorithms, data structures & pathfinding \
-   Software architecture & state machines \
+   Async workflows, APIs & state machines \
    Simulation & data-processing pipelines],
 
   [*Mentoring & Lab Operations* \
@@ -110,6 +110,14 @@ Computer Engineer (First-Division B.E.) with 6+ years of hands-on software engin
   "Earth9 Pvt. Ltd./Act3ai (Whitehatengineering Inc.)",
   "Dec 2022 – Nov 2025 · Kathmandu, Nepal",
 )[
+  #bullet[
+    Engineered an end-to-end automated 3D and generative AI video production pipeline in *Python 3.11* (Pydantic v2 payload validation, `bpy` Cycles/EEVEE & Sequencer automation, FFmpeg/Kdenlive compositing, and Google GenAI / FAL.ai / ComfyUI / NVIDIA Audio2Face workflows).
+  ]
+
+  #bullet[
+    Built async orchestration, service, and delivery layers using `asyncio`, `aiohttp`, `aiosqlite`, `ThreadPoolExecutor`, `asyncio.Semaphore`, FastAPI/Uvicorn, gRPC/protobuf stubs, JWT/multipart clients, `tenacity` retries, Invoke/Poetry tooling, and S3 multipart uploads (`boto3` / `TransferConfig`) with CloudFront and API telemetry callbacks.
+  ]
+
   #bullet[
     Mentored developers and led hands-on onboarding and training sessions—including instructing Growth team members on Unreal Engine 5 rendering workflows and 3D environment prop creation in Blender—while supporting technical hiring.
   ]
@@ -211,28 +219,26 @@ C\# · C++ · Modular Design · Data Streaming · Web APIs
 
   [
     *Programming Languages* \
+    Python 3.11 (`asyncio`, `aiohttp`, `aiosqlite`) \
     C\# (Async, LINQ) · C++ · C \
-    Rust · Python \
-    JavaScript · Go · Java \
-    PowerShell · FFmpeg scripting
+    Rust · JavaScript · Go · Java \
+    PowerShell · FFmpeg / ffprobe
   ],
 
   [
-    *CS & Systems Concepts* \
-    Algorithms & pathfinding \
-    Modular design & state machines \
-    Memory management & pooling \
-    Data pipelines & validation \
-    Performance profiling
+    *CS, APIs & Systems* \
+    FastAPI · gRPC · Pydantic v2 \
+    Algorithms, pathfinding & state machines \
+    Bounded concurrency & object pooling \
+    Data pipelines, `tenacity` & validation
   ],
 
   [
-    *Tools, Engines & Platforms* \
+    *Tools, Engines & Cloud* \
     Unity3D · Unreal Engine 5 \
-    Blender · WebAssembly (WASM) \
-    Git · GitHub · GitLab · Jira \
-    AWS CodeCommit · CDN · Trello \
-    PC · Mobile · Web · VR/AR/MR
+    Blender (`bpy`) · Kdenlive · WASM \
+    GenAI SDK · FAL.ai · ComfyUI · Audio2Face \
+    AWS S3/CloudFront · Git · Jira
   ],
 )
 

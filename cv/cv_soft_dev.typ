@@ -87,7 +87,7 @@
 
 #section("PROFESSIONAL SUMMARY")
 
-Computer Engineer with 6+ years of software development experience building modular applications, data and streaming pipelines, API integrations, and performance-tuned systems across desktop, web/WASM, mobile, and hardware-constrained runtimes. Skilled in C\#, C++, Python, and Rust, with hands-on experience designing scalable architectures, automating validation workflows, and collaborating across engineering, product, and domain teams. Experienced in mentoring developers, supporting hiring, and delivering reliable production software in Agile environments.
+Computer Engineer with 6+ years of software development experience building modular applications, async data and media pipelines, API integrations, and performance-tuned systems across desktop, web/WASM, mobile, and GPU/hardware-constrained runtimes. Skilled in C\#, C++, Python, and Rust, with hands-on experience automating 3D rendering, generative AI workflows, validation suites, and cloud delivery while mentoring engineers in Agile environments.
 
 #section("CORE COMPETENCIES")
 
@@ -98,14 +98,14 @@ Computer Engineer with 6+ years of software development experience building modu
   [*Software Architecture* \
    Modular, component-driven design \
    State machines · Reusable systems \
-   Data-oriented & zero-copy patterns \
-   Web API & client-server integration],
+   Async workers & DTO/schema contracts \
+   REST, gRPC & client-server APIs],
 
   [*Performance & Reliability* \
+   Bounded GPU/worker concurrency \
    Object pooling · Memory budgets \
-   Data streaming & high-load testing \
-   Profiling & runtime optimization \
-   Automated dataset verification],
+   Multipart uploads & retry/backoff \
+   Profiling & automated verification],
 
   [*Engineering Delivery* \
    Technical mentoring · Onboarding \
@@ -117,12 +117,20 @@ Computer Engineer with 6+ years of software development experience building modu
 #section("PROFESSIONAL EXPERIENCE")
 
 #job(
-  "Software & Gameplay Engineer (Multimedia Developer)",
+  "Senior Software Engineer",
   "Earth9 Pvt. Ltd./Act3ai (Whitehatengineering Inc.)",
   "Dec 2022 – Nov 2025 · Kathmandu, Nepal",
 )[
   #bullet[
+    Engineered an end-to-end automated 3D and generative AI video production pipeline in *Python 3.11* (Pydantic v2 payload validation, `bpy` Cycles/EEVEE & Sequencer automation, FFmpeg/Kdenlive compositing, and Google GenAI / FAL.ai / ComfyUI / NVIDIA Audio2Face workflows).
+  ]
+
+  #bullet[
     Designed and built modular software features and core application systems in *C\# and C++* (Unity3D and Unreal Engine 5), following production source-control, code-review, and release workflows.
+  ]
+
+  #bullet[
+    Built async orchestration, service, and delivery layers using `asyncio`, `aiohttp`, `aiosqlite`, `ThreadPoolExecutor`, `asyncio.Semaphore`, FastAPI/Uvicorn, gRPC/protobuf stubs, JWT/multipart clients, `tenacity` retries, Invoke/Poetry tooling, and S3 multipart uploads (`boto3` / `TransferConfig`) with CloudFront and API telemetry callbacks.
   ]
 
   #bullet[
@@ -239,37 +247,36 @@ Rust / WebAssembly · C\# · Pathfinding · Simulation Logic
   gutter: 5pt,
 
   [
-    *Languages* \
-    C\# (Async, LINQ) · C++ · C \
-    Rust · Python \
+    *Languages & Async* \
+    Python 3.11 (asyncio, aiohttp, aiosqlite) \
+    C\# (Async, LINQ) · C++ · C · Rust \
     JavaScript · Go · Java \
-    PowerShell · FFmpeg scripting
+    PowerShell · Type hints · dataclasses
   ],
 
   [
-    *Architecture & Data* \
-    Modular & component design \
-    State machines · Data-driven configs \
-    Object pooling · Streaming pipelines \
-    Zero-copy & memory-conscious design
+    *APIs, Schemas & Data* \
+    FastAPI · Uvicorn · gRPC / protobuf \
+    Pydantic v2 · JSON schemas · DTOs \
+    Modular & state-machine design \
+    Streaming & object-pooling pipelines
   ],
 
   [
-    *Frameworks & Engines* \
-    Unity3D · Unreal Engine 5 \
-    Web API Integration \
-    Progressive Web Apps \
-    WebAssembly (WASM) \
-    Blender · Procedural Generation
+    *3D, Media & GenAI* \
+    Blender (`bpy` Cycles/EEVEE, Sequencer) \
+    FFmpeg / ffprobe · Kdenlive \
+    Google GenAI SDK · FAL.ai \
+    ComfyUI (on-prem & RunPod) \
+    NVIDIA Audio2Face · Unity3D · UE5
   ],
 
   [
-    *Developer Tools & Cloud* \
-    Git · GitHub · GitLab \
-    AWS CodeCommit · CDN \
-    Jira · Confluence · Trello \
-    Automated validation scripting \
-    Performance profiling
+    *Cloud, Tooling & Ops* \
+    AWS S3 (`boto3` multipart) · CloudFront \
+    `tenacity` · `python-dotenv` · Invoke \
+    Poetry · `subprocess` · `pathlib` \
+    Git · GitHub/GitLab · Jira · Agile
   ],
 
   [
@@ -281,12 +288,12 @@ Rust / WebAssembly · C\# · Pathfinding · Simulation Logic
   ],
 
   [
-    *Leadership & Process* \
-    Technical mentoring \
-    Developer onboarding & training \
+    *Leadership & Quality* \
+    Automated dataset & schema QA \
+    Performance profiling & tuning \
+    Technical mentoring & onboarding \
     Hiring & interview support \
-    Cross-functional & QA collaboration \
-    Agile software delivery
+    Cross-functional & QA delivery
   ],
 )
 

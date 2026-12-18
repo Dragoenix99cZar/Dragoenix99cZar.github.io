@@ -30,6 +30,69 @@
       align-items: center;
       gap: 10px;
     }
+    .logo-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .logo-btn {
+      all: unset;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 15px;
+      color: #f4f4f5;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border-radius: 4px;
+    }
+    .logo-btn:focus-visible {
+      outline: 2px solid #239dad;
+      outline-offset: 2px;
+    }
+    /* Subtle hidden trigger dot inside the logo */
+    .hidden-trigger {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: transparent;
+      display: inline-block;
+      transition: background 0.15s ease;
+    }
+    .logo-btn:hover .hidden-trigger,
+    .logo-btn[aria-expanded="true"] .hidden-trigger {
+      background: #239dad;
+    }
+    .typ-files-bar {
+      display: none;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 16px;
+      background: #202024;
+      border-bottom: 1px solid #3f3f46;
+    }
+    .typ-files-bar.open {
+      display: flex;
+    }
+    .typ-file-btn {
+      padding: 5px 10px;
+      border-radius: 6px;
+      border: 1px solid #3f3f46;
+      background: #27272a;
+      color: #e4e4e7;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .typ-file-btn:hover:not(:disabled) {
+      background: #3f3f46;
+    }
+    .typ-file-btn.active {
+      border-color: #239dad;
+      background: #164e56;
+      color: #fff;
+    }
     .url-bar {
       display: flex;
       flex: 1;
@@ -111,8 +174,18 @@
 </head>
 <body>
   <header>
-    <div>
-      <strong>Typst Compiler</strong>
+    <div class="logo-wrap">
+      <button
+        type="button"
+        id="logoToggleBtn"
+        class="logo-btn"
+        aria-expanded="false"
+        aria-controls="typFilesBar"
+        title="Typst Compiler"
+      >
+        <span>Typst Compiler</span>
+        <span class="hidden-trigger" aria-hidden="true"></span>
+      </button>
       <div id="status">Loading WASM compiler...</div>
     </div>
 
@@ -131,6 +204,8 @@
       <a id="downloadBtn" class="btn" download="document.pdf">Download PDF</a>
     </div>
   </header>
+
+  <nav id="typFilesBar" class="typ-files-bar" aria-label="Local Typst files"></nav>
 
   <main>
     <textarea id="editor" spellcheck="false">// 1. Page & Document Setup
@@ -212,7 +287,18 @@
   </main>
 
   <script>
+    const TYP_FILES = [
+      'coverletter_gamedev.typ',
+      'coverletter_instructor.typ',
+      'coverletter_soft_dev.typ',
+      'cv_game_dev.typ',
+      'cv_instructor.typ',
+      'cv_soft_dev.typ',
+    ];
+
     const typstScript = document.getElementById('typst');
+    const logoToggleBtn = document.getElementById('logoToggleBtn');
+    const typFilesBar = document.getElementById('typFilesBar');
     const urlInput = document.getElementById('urlInput');
     const loadUrlBtn = document.getElementById('loadUrlBtn');
     const compileBtn = document.getElementById('compileBtn');
@@ -223,15 +309,20 @@
     const statusText = document.getElementById('status');
 
     let currentBlobUrl = null;
+    let isTypstReady = false;
 
-    // Converts standard GitHub blob links to raw links automatically
     function normalizeGitHubUrl(rawUrl) {
       return rawUrl
         .trim()
-        .replace(/^https:\/\/github\.com\/([^/]+)\/([^/]+)\/blob\/(.+)$/, 'https://githubusercontent.com');
+        .replace(
+          /^https:\/\/github\.com\/([^/]+)\/([^/]+)\/blob\/(.+)$/,
+          'https://raw.githubusercontent.com/$1/$2/$3'
+        );
     }
 
     async function compileTypst(filename = 'document.pdf') {
+      if (!isTypstReady || !window.$typst) return;
+
       compileBtn.disabled = true;
       loadUrlBtn.disabled = true;
       statusText.textContent = 'Compiling...';
@@ -259,6 +350,45 @@
       }
     }
 
+    async function loadLocalTypFile(filename, btnEl) {
+      const fileUrl = new URL(`./${filename}`, window.location.href).href;
+      errorBox.style.display = 'none';
+      statusText.textContent = `Loading ${filename}...`;
+
+      try {
+        const res = await fetch(fileUrl, { cache: 'no-store' });
+        if (!res.ok) throw new Error(`HTTP ${res.status} (${res.statusText})`);
+
+        editor.value = await res.text();
+        document.querySelectorAll('.typ-file-btn').forEach((b) => b.classList.remove('active'));
+        if (btnEl) btnEl.classList.add('active');
+
+        const pdfName = `${filename.replace(/\.typ$/i, '')}.pdf`;
+        downloadBtn.download = pdfName;
+
+        if (isTypstReady) {
+          await compileTypst(pdfName);
+        } else {
+          statusText.textContent = `Loaded ${filename} (waiting for compiler...)`;
+        }
+      } catch (err) {
+        errorBox.textContent = `Failed to load ${filename}: ${err.message}`;
+        errorBox.style.display = 'block';
+        statusText.textContent = 'File load error';
+      }
+    }
+
+    function renderTypFileButtons() {
+      TYP_FILES.forEach((filename) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'typ-file-btn';
+        btn.textContent = filename;
+        btn.addEventListener('click', () => loadLocalTypFile(filename, btn));
+        typFilesBar.appendChild(btn);
+      });
+    }
+
     async function fetchAndCompileFromUrl() {
       const targetUrl = normalizeGitHubUrl(urlInput.value);
       if (!targetUrl) return;
@@ -275,7 +405,6 @@
         const code = await res.text();
         editor.value = code;
 
-        // Derive download filename from the URL (e.g., main.typ -> main.pdf)
         const urlPath = new URL(targetUrl).pathname;
         const baseName = urlPath.split('/').pop()?.replace(/\.typ$/i, '') || 'document';
         await compileTypst(`${baseName}.pdf`);
@@ -288,7 +417,15 @@
       }
     }
 
+    logoToggleBtn.addEventListener('click', () => {
+      const isOpen = typFilesBar.classList.toggle('open');
+      logoToggleBtn.setAttribute('aria-expanded', String(isOpen));
+    });
+
+    renderTypFileButtons();
+
     typstScript.addEventListener('load', () => {
+      isTypstReady = true;
       statusText.textContent = 'Ready';
       compileBtn.disabled = false;
       loadUrlBtn.disabled = false;

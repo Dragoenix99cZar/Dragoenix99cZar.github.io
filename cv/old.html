@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Typst Live PDF Compiler</title>
+  <script
+    type="module"
+    src="https://cdn.jsdelivr.net/npm/@myriaddreamin/typst-all-in-one.ts@0.7.0/dist/esm/index.js"
+    id="typst"
+  ></script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #18181b;
+      color: #f4f4f5;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+    }
+    header {
+      padding: 10px 16px;
+      background: #27272a;
+      border-bottom: 1px solid #3f3f46;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .url-bar {
+      display: flex;
+      flex: 1;
+      min-width: 280px;
+      max-width: 650px;
+      gap: 8px;
+    }
+    input[type="url"] {
+      flex: 1;
+      padding: 8px 12px;
+      border-radius: 6px;
+      border: 1px solid #3f3f46;
+      background: #18181b;
+      color: #f4f4f5;
+      font-size: 13px;
+      outline: none;
+    }
+    input[type="url"]:focus { border-color: #239dad; }
+    .actions { display: flex; gap: 8px; align-items: center; }
+    button, a.btn {
+      padding: 8px 14px;
+      border-radius: 6px;
+      border: none;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    #loadUrlBtn { background: #3f3f46; color: #fff; }
+    #loadUrlBtn:hover:not(:disabled) { background: #52525b; }
+    #compileBtn { background: #239dad; color: #fff; }
+    #compileBtn:hover:not(:disabled) { background: #1c7e8b; }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    #downloadBtn { background: #10b981; color: #fff; display: none; }
+    #downloadBtn:hover { background: #059669; }
+    #status { font-size: 12px; color: #a1a1aa; }
+    main {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      overflow: hidden;
+    }
+    textarea {
+      width: 100%;
+      height: 100%;
+      background: #18181b;
+      color: #e4e4e7;
+      border: none;
+      border-right: 1px solid #3f3f46;
+      padding: 16px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 13px;
+      line-height: 1.5;
+      resize: none;
+      outline: none;
+    }
+    #previewPane {
+      display: flex;
+      flex-direction: column;
+      background: #27272a;
+    }
+    iframe { flex: 1; width: 100%; border: none; }
+    #errorBox {
+      display: none;
+      padding: 14px;
+      background: #450a0a;
+      color: #fecaca;
+      font-family: monospace;
+      font-size: 13px;
+      white-space: pre-wrap;
+      border-bottom: 1px solid #7f1d1d;
+    }
+    @media (max-width: 768px) {
+      main { grid-template-columns: 1fr; grid-template-rows: 1fr 1fr; }
+      textarea { border-right: none; border-bottom: 1px solid #3f3f46; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <strong>Typst Compiler</strong>
+      <div id="status">Loading WASM compiler...</div>
+    </div>
+
+    <div class="url-bar">
+      <input
+        type="url"
+        id="urlInput"
+        placeholder="Paste raw .typ file URL..."
+        value=""
+      />
+      <button id="loadUrlBtn" disabled>Fetch & Compile</button>
+    </div>
+
+    <div class="actions">
+      <button id="compileBtn" disabled>Compile Editor</button>
+      <a id="downloadBtn" class="btn" download="document.pdf">Download PDF</a>
+    </div>
+  </header>
+
+  <main>
+    <textarea id="editor" spellcheck="false">// 1. Page & Document Setup
+    #set page(
+      paper: "a4",
+      margin: (x: 2cm, y: 2.5cm),
+      numbering: "1 / 1",
+      header: align(right)[_Typst Sample Demo_],
+    )
+
+    #set text(
+      font: "New Computer Modern",
+      size: 11pt,
+    )
+
+    #set par(justify: true)
+
+    // 2. Title Block
+    #align(center)[
+      #text(18pt, weight: "bold")[Introduction to Typst Typesetting] \
+      #v(4pt)
+      #text(12pt, fill: luma(80))[A Quick Demonstration Document] \
+      #v(4pt)
+      #text(10pt)[December 16, 2026]
+    ]
+
+    #v(1em)
+
+    // 3. Headings & Text Formatting
+    = Overview
+    Typst is a modern, markup-based typesetting system designed to be as powerful as LaTeX while remaining *much easier* to learn and faster to compile.
+
+    Key advantages include:
+    - *Clean syntax:* Use `*bold*` and `_italics_` like Markdown.
+    - *Instant previews:* Sub-second compilation times.
+    - *Built-in scripting:* Automate repetitive layouts without external packages.
+
+    == Mathematical Equations
+    You can write inline math like $E = m c^2$ or centered display equations with clean, readable syntax:
+
+    $ integral_0^infinity e^(-x^2) dif x = sqrt(pi) / 2 $
+
+    Here is a summation example:
+    $ sum_(k=1)^n k = (n(n + 1)) / 2 $
+
+    == Data Tables & Callouts
+    Tables are native functions that support flexible column sizing and styling:
+
+    #figure(
+      table(
+        columns: (1fr, 2fr, 1fr),
+        inset: 8pt,
+        align: horizon,
+        fill: (_, y) => if y == 0 { rgb("#e0e7ff") } else if calc.odd(y) { luma(245) },
+        [*Feature*], [*Typst Syntax*], [*Difficulty*],
+        [Headings], [`= Title`], [Easy],
+        [Bold Text], [`*Text*`], [Easy],
+        [Variables], [`#let x = 10`], [Moderate],
+      ),
+      caption: [Comparison of common Typst syntax elements.],
+    )
+
+    #v(1em)
+
+    // 4. Built-in Scripting Example
+    == Dynamic Content with Scripting
+    #let items = ("Automated loops", "Conditional styling", "Custom functions")
+
+    You can generate content programmatically using `#for` loops:
+    #for item in items [
+      + #item
+    ]
+</textarea>
+
+    <div id="previewPane">
+      <div id="errorBox"></div>
+      <iframe id="pdfFrame" title="PDF Preview"></iframe>
+    </div>
+  </main>
+
+  <script>
+    const typstScript = document.getElementById('typst');
+    const urlInput = document.getElementById('urlInput');
+    const loadUrlBtn = document.getElementById('loadUrlBtn');
+    const compileBtn = document.getElementById('compileBtn');
+    const downloadBtn = document.getElementById('downloadBtn');
+    const editor = document.getElementById('editor');
+    const pdfFrame = document.getElementById('pdfFrame');
+    const errorBox = document.getElementById('errorBox');
+    const statusText = document.getElementById('status');
+
+    let currentBlobUrl = null;
+
+    // Converts standard GitHub blob links to raw links automatically
+    function normalizeGitHubUrl(rawUrl) {
+      return rawUrl
+        .trim()
+        .replace(/^https:\/\/github\.com\/([^/]+)\/([^/]+)\/blob\/(.+)$/, 'https://githubusercontent.com');
+    }
+
+    async function compileTypst(filename = 'document.pdf') {
+      compileBtn.disabled = true;
+      loadUrlBtn.disabled = true;
+      statusText.textContent = 'Compiling...';
+      errorBox.style.display = 'none';
+
+      try {
+        const pdfData = await window.$typst.pdf({ mainContent: editor.value });
+
+        if (currentBlobUrl) URL.revokeObjectURL(currentBlobUrl);
+        const blob = new Blob([pdfData], { type: 'application/pdf' });
+        currentBlobUrl = URL.createObjectURL(blob);
+
+        pdfFrame.src = `${currentBlobUrl}#navpanes=0&view=FitH`;
+        downloadBtn.href = currentBlobUrl;
+        downloadBtn.download = filename;
+        downloadBtn.style.display = 'inline-block';
+        statusText.textContent = 'Compiled successfully';
+      } catch (err) {
+        errorBox.textContent = String(err);
+        errorBox.style.display = 'block';
+        statusText.textContent = 'Compilation error';
+      } finally {
+        compileBtn.disabled = false;
+        loadUrlBtn.disabled = false;
+      }
+    }
+
+    async function fetchAndCompileFromUrl() {
+      const targetUrl = normalizeGitHubUrl(urlInput.value);
+      if (!targetUrl) return;
+
+      compileBtn.disabled = true;
+      loadUrlBtn.disabled = true;
+      errorBox.style.display = 'none';
+      statusText.textContent = 'Fetching .typ file...';
+
+      try {
+        const res = await fetch(targetUrl);
+        if (!res.ok) throw new Error(`HTTP ${res.status} (${res.statusText})`);
+
+        const code = await res.text();
+        editor.value = code;
+
+        // Derive download filename from the URL (e.g., main.typ -> main.pdf)
+        const urlPath = new URL(targetUrl).pathname;
+        const baseName = urlPath.split('/').pop()?.replace(/\.typ$/i, '') || 'document';
+        await compileTypst(`${baseName}.pdf`);
+      } catch (err) {
+        errorBox.textContent = `Failed to fetch URL: ${err.message}\n\nNote: Ensure the URL is publicly accessible and allows CORS (like raw.githubusercontent.com).`;
+        errorBox.style.display = 'block';
+        statusText.textContent = 'Fetch error';
+        compileBtn.disabled = false;
+        loadUrlBtn.disabled = false;
+      }
+    }
+
+    typstScript.addEventListener('load', () => {
+      statusText.textContent = 'Ready';
+      compileBtn.disabled = false;
+      loadUrlBtn.disabled = false;
+      compileTypst('cv.pdf');
+    });
+
+    compileBtn.addEventListener('click', () => compileTypst('document.pdf'));
+    loadUrlBtn.addEventListener('click', fetchAndCompileFromUrl);
+    urlInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') fetchAndCompileFromUrl();
+    });
+  </script>
+</body>
+</html>
