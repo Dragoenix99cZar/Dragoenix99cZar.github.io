@@ -54,7 +54,7 @@
 
       <div class="metrics-bar">
         <div class="metric-card">
-          <div class="metric-val" id="totalCount">23</div>
+          <div class="metric-val" id="totalCount">24</div>
           <div class="metric-label">Research Modules</div>
         </div>
         <div class="metric-card">
@@ -80,9 +80,9 @@
 
       <div class="filter-pills" id="filterPills" role="radiogroup" aria-label="Filter Projects by Category">
         <span class="filter-label">Filter:</span>
-        <button class="pill-btn active" data-filter="all">All (23)</button>
+        <button class="pill-btn active" data-filter="all">All (24)</button>
         <button class="pill-btn" data-filter="wasm">WebAssembly (10)</button>
-        <button class="pill-btn" data-filter="graphics">Graphics & Vision (11)</button>
+        <button class="pill-btn" data-filter="graphics">Graphics & Vision (12)</button>
         <button class="pill-btn" data-filter="compilers">Compilers & DSLs (2)</button>
         <button class="pill-btn" data-filter="algorithms">Math & Algorithms (7)</button>
       </div>
@@ -90,6 +90,56 @@
 
     <!-- Projects Grid -->
     <section class="projects-grid" id="projectsGrid" aria-label="Experimental Projects Showcase">
+
+      <!-- EXP_24: cube -->
+      <article class="project-card" data-category="3d graphics games"
+        data-tags="rubiks-cube 3d interactive recorder puzzle" data-date="2026-12-25">
+        <header class="card-header">
+          <div class="card-top-meta">
+            <span class="badge badge-cyan">3D Interactive</span>
+            <div class="card-meta-right">
+              <span class="card-date mono" title="Introduced to WIP Lab">📅 2026-12-25</span>
+              <span class="card-id">EXP_24</span>
+            </div>
+          </div>
+          <h2 class="card-title">Rubik's Cube Recorder</h2>
+          <div class="card-subtitle">Interactive 3D Puzzle & Move Sequencer</div>
+        </header>
+        <div class="card-body">
+          <div class="section-block">
+            <div class="section-title">Description</div>
+            <p class="section-desc">
+              Interactive 3D Rubik's Cube simulator featuring drag controls, directional rotation, scrambling, and move recording/replay functionality.
+            </p>
+          </div>
+
+          <div class="section-block">
+            <div class="section-title">Technologies Used</div>
+            <div class="tech-stack">
+              <span class="tech-tag tag-js">JavaScript</span>
+              <span class="tech-tag">HTML5 Canvas</span>
+              <span class="tech-tag">CSS3</span>
+            </div>
+          </div>
+
+          <div class="section-block">
+            <div class="section-title title-arch">Architecture Overview</div>
+            <div class="arch-box">
+              Built around interactive 3D face-rotation mechanics with relative orientation tracking (Up, Front-Left, Front-Right) and state history logging for playback.
+            </div>
+          </div>
+
+          <div class="section-block">
+            <div class="section-title title-vision">Vision & Roadmap</div>
+            <div class="vision-box">
+              Provide an intuitive, browser-based tool for practicing, recording, and replaying Rubik's Cube algorithms and solve sequences.
+            </div>
+          </div>
+        </div>
+        <footer class="card-footer">
+          <a href="cube/index.html" class="btn btn-launch" target="_blank">Launch Rubik's Cube Recorder →</a>
+        </footer>
+      </article>
 
       <!-- EXP_23: shape_anim -->
       <article class="project-card" data-category="animation graphics"

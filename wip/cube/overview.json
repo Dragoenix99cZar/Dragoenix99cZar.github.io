@@ -1,0 +1,42 @@
+{
+  "$schema": "../overview.schema.json",
+  "title": "Rubik's Cube Recorder",
+  "subtitle": "Interactive 3D Puzzle & Move Sequencer",
+  "date": "2026-12-25",
+  "badge": "3D Interactive",
+  "badge_class": "badge-cyan",
+  "categories": [
+    "3d",
+    "graphics",
+    "games"
+  ],
+  "tags": [
+    "rubiks-cube",
+    "3d",
+    "interactive",
+    "recorder",
+    "puzzle"
+  ],
+  "description": "Interactive 3D Rubik's Cube simulator featuring drag controls, directional rotation, scrambling, and move recording/replay functionality.",
+  "technologies": [
+    {
+      "name": "JavaScript",
+      "tag_class": "tag-js"
+    },
+    {
+      "name": "HTML5 Canvas"
+    },
+    {
+      "name": "CSS3"
+    }
+  ],
+  "architecture": "Built around interactive 3D face-rotation mechanics with relative orientation tracking (Up, Front-Left, Front-Right) and state history logging for playback.",
+  "vision": "Provide an intuitive, browser-based tool for practicing, recording, and replaying Rubik's Cube algorithms and solve sequences.",
+  "links": [
+    {
+      "label": "Launch Rubik's Cube Recorder →",
+      "url": "index.html",
+      "is_primary": true
+    }
+  ]
+}

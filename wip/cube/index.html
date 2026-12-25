@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Rubik’s Cube Recorder</title>
+<meta name="claude:search" content="A 3x3x3 Rubik’s Cube in 3D. Turn faces with buttons or keys, drag to look around, record a sequence of moves and play it back. A simple Three.js twisty puzzle app.">
+<style>
+:root{color-scheme:light;--bg:#dfe5ec;--ink:#14213d;--panel:#f7f9fb;--line:#a9b6c6;--rec:#c4123f;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#17233a;--ink:#e8eef7;--panel:#213150;--line:#48608a;--rec:#ff5c7f}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#17233a;--ink:#e8eef7;--panel:#213150;--line:#48608a;--rec:#ff5c7f}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:15px system-ui,sans-serif;display:flex;flex-direction:column}
+#stage{position:relative;flex:1;min-height:220px;touch-action:none;cursor:grab;overflow:hidden}
+#stage .turn{position:absolute;z-index:1;width:44px;height:44px;padding:0}
+#stage canvas{display:block}
+#controls{max-height:62%;overflow:auto;padding:12px;max-width:520px;width:100%;margin:0 auto;box-sizing:border-box}
+.grid{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.row{display:flex;gap:6px;margin-top:10px}
+.row button{flex:1}
+button{font:600 15px system-ui,sans-serif;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:10px 4px;cursor:pointer}
+button:disabled{opacity:.4;cursor:default}
+button:focus-visible{outline:3px solid var(--ink)}
+#rec.on{background:var(--rec);color:var(--bg);border-color:var(--rec)}
+#macros{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;max-height:96px;overflow:auto}
+#macros div{display:flex}#macros button:first-child{border-radius:6px 0 0 6px;padding:8px 10px}#macros button+button{border-radius:0 6px 6px 0;border-left:0;padding:8px 10px}
+#naming{display:flex;gap:6px;margin-top:10px;align-items:center}#naming[hidden]{display:none}
+#name{flex:1;min-width:0;font:inherit;padding:8px;border-radius:6px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
+.hint{margin:8px 0 0;font-size:13px}
+#tape{margin-top:10px;min-height:24px;max-height:72px;overflow:auto;line-height:1.6}
+#tape span{display:inline-block;padding:0 6px;border-radius:4px}
+#tape span.now{background:var(--ink);color:var(--bg)}
+</style>
+</head>
+<body>
+<div id="stage" aria-label="Rubik’s Cube, drag to rotate the view">
+  <button class="turn" data-m="x" aria-label="Turn cube up" style="top:8px;left:calc(50% - 22px)">▲</button>
+  <button class="turn" data-m="x'" aria-label="Turn cube down" style="bottom:8px;left:calc(50% - 22px)">▼</button>
+  <button class="turn" data-m="y" aria-label="Turn cube left" style="left:8px;top:calc(50% - 22px)">◀</button>
+  <button class="turn" data-m="y'" aria-label="Turn cube right" style="right:8px;top:calc(50% - 22px)">▶</button>
+</div>
+<div id="controls">
+  <div class="grid" id="moves"></div>
+  <div class="row">
+    <button id="rec">Record</button><button id="play">Replay</button>
+    <button id="scr">Scramble</button><button id="reset">Reset</button>
+  </div>
+  <div id="naming" hidden><label for="name">Button name</label><input id="name" maxlength="24"></div>
+  <div id="macros"></div>
+  <div id="tape" aria-live="polite"></div>
+  <p class="hint">Drag to turn the cube. U is whatever face is on top, F the front-left one, R the front-right one.</p>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const $=id=>document.getElementById(id), stage=$('stage');
+const scene=new THREE.Scene(), camera=new THREE.PerspectiveCamera(35,1,.1,100);
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+stage.appendChild(renderer.domElement);
+const cube=new THREE.Group(); scene.add(cube);
+const YAW=-.72,PITCH=.6;
+const HOME=new THREE.Quaternion().setFromEuler(new THREE.Euler(PITCH,YAW,0));
+const X=new THREE.Vector3(1,0,0), Y=new THREE.Vector3(0,1,0);
+cube.quaternion.copy(HOME);
+
+// Sticker colors in order: +x, -x, +y, -y, +z, -z
+const COLORS=[0xff7a00,0xd6203a,0xffd500,0xffffff,0x00a35c,0x1857d6];
+const body=new THREE.BoxGeometry(.97,.97,.97), tile=new THREE.PlaneGeometry(.84,.84);
+const black=new THREE.MeshBasicMaterial({color:0x08090c});
+const cubies=[];
+for(let x=-1;x<=1;x++)for(let y=-1;y<=1;y++)for(let z=-1;z<=1;z++){
+  const c=new THREE.Group(); c.add(new THREE.Mesh(body,black));
+  [[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]].forEach((n,i)=>{
+    const v=new THREE.Vector3(...n);
+    if(v.dot(new THREE.Vector3(x,y,z))!==1)return;
+    const s=new THREE.Mesh(tile,new THREE.MeshBasicMaterial({color:COLORS[i]}));
+    s.position.copy(v).multiplyScalar(.49);
+    s.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),v);
+    c.add(s);
+  });
+  c.position.set(x,y,z); c.userData.home=c.position.clone();
+  cube.add(c); cubies.push(c);
+}
+
+const ALL=[-1,0,1];
+const MOVES={U:['y',[1],1],D:['y',[-1],-1],L:['x',[-1],-1],R:['x',[1],1],F:['z',[1],1],B:['z',[-1],-1],
+  M:['x',[0],-1],E:['y',[0],-1],S:['z',[0],1],x:['x',ALL,1],y:['y',ALL,1],z:['z',ALL,1]};
+let queue=[],turn=null,recording=false,playing=false,tape=[],start=null,now=-1;
+
+const snapshot=()=>cubies.map(c=>[c.position.clone(),c.quaternion.clone()]);
+const restore=s=>cubies.forEach((c,i)=>{c.position.copy(s[i][0]);c.quaternion.copy(s[i][1])});
+const solved=()=>cubies.map(c=>[c.userData.home,new THREE.Quaternion()]);
+
+function begin(job){
+  const [axis,layers,side]=MOVES[job.move[0]];
+  const pivot=new THREE.Group(); cube.add(pivot);
+  cubies.filter(c=>layers.includes(Math.round(c.position[axis]))).forEach(c=>pivot.attach(c));
+  const angle=-side*Math.PI/2*(job.move[1]?-1:1);
+  turn={pivot,axis,angle,t0:performance.now(),ms:job.ms};
+  if(job.index!==undefined){now=job.index;draw();}
+}
+function finish(){
+  const {pivot,axis,angle}=turn;
+  pivot.rotation[axis]=angle; pivot.updateMatrix();
+  [...pivot.children].forEach(c=>{
+    cube.attach(c); c.position.round();
+    const m=new THREE.Matrix4().makeRotationFromQuaternion(c.quaternion);
+    m.elements=m.elements.map(Math.round);
+    c.quaternion.setFromRotationMatrix(m);
+  });
+  cube.remove(pivot); turn=null;
+  if(playing&&!queue.length){playing=false;now=-1;draw();}
+}
+
+let macros=[],editing=null;
+try{macros=JSON.parse(localStorage.getItem('macros')||'[]').filter(m=>typeof m.name==='string'&&m.moves.every(v=>MOVES[v[0]]))}catch(e){macros=[]}
+const save=()=>{try{localStorage.setItem('macros',JSON.stringify(macros))}catch(e){}};
+const pretty=m=>m.replace("'",'′');
+function press(...moves){
+  if(playing)return;
+  if(recording)tape.push(...moves);
+  moves.forEach(move=>queue.push({move,ms:180})); draw();
+}
+const busy=()=>turn||queue.length;
+function flush(){while(busy()){if(!turn)begin(queue.shift());finish();}}
+function drawMacros(){
+  $('macros').replaceChildren(...macros.map((m,i)=>{
+    const d=document.createElement('div'),b=document.createElement('button'),x=document.createElement('button');
+    b.textContent=m.name; b.title=m.moves.map(pretty).join(' '); b.disabled=playing;
+    b.onclick=()=>press(...m.moves);
+    x.textContent='✕'; x.setAttribute('aria-label','Delete '+m.name); x.disabled=playing||recording;
+    x.onclick=()=>{macros.splice(i,1);editing=null;$('naming').hidden=true;save();draw()};
+    d.append(b,x); return d;
+  }));
+}
+function draw(){
+  $('rec').textContent=recording?'Stop recording':'Record';
+  $('rec').classList.toggle('on',recording);
+  $('rec').disabled=playing;
+  $('play').textContent=playing?'Stop':'Replay';
+  $('play').disabled=recording||!tape.length;
+  $('scr').disabled=recording||playing;
+  document.querySelectorAll('#moves button,.turn').forEach(b=>b.disabled=playing);
+  drawMacros();
+  $('tape').innerHTML=tape.length
+    ?tape.map((m,i)=>`<span class="${i===now?'now':''}">${pretty(m)}</span>`).join('')
+    :(recording?'Recording. Make your moves.':'Record a sequence to save it as a button.');
+  const cur=$('tape').querySelector('.now'); if(cur)cur.scrollIntoView({block:'nearest'});
+}
+
+['U','D','L','R','F','B','M','E','S','x','y','z'].reduce((a,f,i)=>{a[i/6|0].push(f);return a},[[],[]]).forEach(set=>
+  ['','\''].forEach(p=>set.forEach(f=>{
+    const b=document.createElement('button');
+    b.textContent=pretty(f+p); b.onclick=()=>press(f+p); $('moves').appendChild(b);
+  })));
+
+$('rec').onclick=()=>{
+  if(!recording){
+    flush(); start=snapshot(); tape=[]; editing=null; $('naming').hidden=true;
+  }else if(tape.length){
+    let n=1; while(macros.some(m=>m.name==='Move '+n))n++;
+    editing={name:'Move '+n,moves:[...tape]}; macros.push(editing); save();
+    $('name').value=editing.name; $('naming').hidden=false;
+  }
+  recording=!recording; draw();
+  if(!$('naming').hidden)$('name').select();
+};
+$('name').oninput=()=>{if(editing){editing.name=$('name').value.trim()||'Unnamed';save();drawMacros()}};
+$('name').onkeydown=e=>{if(e.key==='Enter'){$('naming').hidden=true;editing=null;$('name').blur()}};
+$('play').onclick=()=>{
+  if(playing){queue=[];playing=false;now=-1;draw();return;}
+  if(turn)finish();
+  queue=[]; restore(start); playing=true;
+  queue=tape.map((move,index)=>({move,index,ms:420})); draw();
+};
+$('scr').onclick=()=>{
+  let last='';
+  for(let i=0;i<20;i++){
+    let f; do{f='UDLRFB'[Math.random()*6|0]}while(f===last);
+    last=f; queue.push({move:f+(Math.random()<.5?"'":''),ms:80});
+  }
+};
+$('reset').onclick=()=>{
+  if(turn)finish();
+  queue=[];tape=[];recording=playing=false;now=-1;
+  restore(solved()); draw();
+};
+addEventListener('keydown',e=>{
+  if(e.target.tagName==='INPUT')return;
+  const k=e.key.toLowerCase(), f='xyz'.includes(k)?k:k.toUpperCase();
+  if(MOVES[f]&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!e.repeat)press(f+(e.shiftKey?"'":''));
+});
+
+document.querySelectorAll('.turn').forEach(b=>{
+  b.onpointerdown=e=>e.stopPropagation(); // don't start a drag
+  b.onclick=()=>press(b.dataset.m);
+});
+let drag=null;
+stage.onpointerdown=e=>{drag=[e.clientX,e.clientY];stage.setPointerCapture(e.pointerId)};
+// The 24 ways a cube can sit, each with the x/y/z turns that reach it
+const poses=[{q:new THREE.Quaternion(),path:[]}];
+for(let i=0;i<poses.length;i++)for(const [m,v] of [['x',X],['y',Y],['z',new THREE.Vector3(0,0,1)]]){
+  const q=new THREE.Quaternion().setFromAxisAngle(v,-Math.PI/2).multiply(poses[i].q);
+  if(!poses.some(p=>Math.abs(p.q.dot(q))>.99))poses.push({q,path:[...poses[i].path,m]});
+}
+// On release, the dragged orientation becomes real x/y/z turns, so it is recorded too
+stage.onpointerup=stage.onpointercancel=()=>{
+  if(!drag)return;
+  drag=null;
+  if(playing)return;
+  const rel=HOME.clone().invert().multiply(cube.quaternion);
+  const best=poses.reduce((a,b)=>Math.abs(b.q.dot(rel))>Math.abs(a.q.dot(rel))?b:a);
+  if(!best.path.length)return;
+  let path=best.path;
+  if(path.length===3&&path.every(m=>m===path[0]))path=[path[0]+"'"];
+  flush(); press(...path); flush();
+  cube.quaternion.multiply(best.q.clone().invert());
+  draw();
+};
+stage.onpointermove=e=>{
+  if(!drag)return;
+  cube.quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(Y,(e.clientX-drag[0])*.01));
+  cube.quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(X,(e.clientY-drag[1])*.01));
+  drag=[e.clientX,e.clientY];
+};
+
+new ResizeObserver(()=>{
+  const w=stage.clientWidth,h=stage.clientHeight;
+  renderer.setSize(w,h,false);
+  renderer.domElement.style.cssText='display:block;width:100%;height:100%';
+  camera.aspect=w/h; camera.position.z=10/Math.min(1,w/h);
+  camera.updateProjectionMatrix();
+}).observe(stage);
+
+renderer.setAnimationLoop(t=>{
+  if(!turn&&queue.length)begin(queue.shift());
+  if(turn){
+    const k=Math.max(0,Math.min(1,(performance.now()-turn.t0)/turn.ms));
+    turn.pivot.rotation[turn.axis]=turn.angle*k*k*(3-2*k);
+    if(k===1)finish();
+  }
+  if(!drag)cube.quaternion.slerp(HOME,.18);
+  renderer.render(scene,camera);
+});
+draw();
+</script>
+</body>
+</html>
