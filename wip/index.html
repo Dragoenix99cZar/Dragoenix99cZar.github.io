@@ -54,7 +54,7 @@
 
       <div class="metrics-bar">
         <div class="metric-card">
-          <div class="metric-val" id="totalCount">24</div>
+          <div class="metric-val" id="totalCount">25</div>
           <div class="metric-label">Research Modules</div>
         </div>
         <div class="metric-card">
@@ -80,7 +80,7 @@
 
       <div class="filter-pills" id="filterPills" role="radiogroup" aria-label="Filter Projects by Category">
         <span class="filter-label">Filter:</span>
-        <button class="pill-btn active" data-filter="all">All (24)</button>
+        <button class="pill-btn active" data-filter="all">All (25)</button>
         <button class="pill-btn" data-filter="wasm">WebAssembly (10)</button>
         <button class="pill-btn" data-filter="graphics">Graphics & Vision (12)</button>
         <button class="pill-btn" data-filter="compilers">Compilers & DSLs (2)</button>
@@ -90,6 +90,56 @@
 
     <!-- Projects Grid -->
     <section class="projects-grid" id="projectsGrid" aria-label="Experimental Projects Showcase">
+
+      <!-- EXP_25: ptable -->
+      <article class="project-card" data-category="chemistry simulation interactive"
+        data-tags="periodic-table elements thermodynamics chemistry web" data-date="2026-12-30">
+        <header class="card-header">
+          <div class="card-top-meta">
+            <span class="badge badge-cyan">Web + Chemistry</span>
+            <div class="card-meta-right">
+              <span class="card-date mono" title="Introduced to WIP Lab">📅 2026-12-30</span>
+              <span class="card-id">EXP_25</span>
+            </div>
+          </div>
+          <h2 class="card-title">Element Reactor</h2>
+          <div class="card-subtitle">Interactive Periodic Table</div>
+        </header>
+        <div class="card-body">
+          <div class="section-block">
+            <div class="section-title">Description</div>
+            <p class="section-desc">
+              Interactive periodic table and thermodynamic state explorer for chemical elements at variable temperatures.
+            </p>
+          </div>
+
+          <div class="section-block">
+            <div class="section-title">Technologies Used</div>
+            <div class="tech-stack">
+              <span class="tech-tag">HTML5</span>
+              <span class="tech-tag">JavaScript</span>
+              <span class="tech-tag">Periodic-Table-JSON</span>
+            </div>
+          </div>
+
+          <div class="section-block">
+            <div class="section-title title-arch">Architecture Overview</div>
+            <div class="arch-box">
+              Engineered around client-side state rendering using Bowserinator's Periodic-Table-JSON dataset to dynamically compute and display element phase states across temperature intervals.
+            </div>
+          </div>
+
+          <div class="section-block">
+            <div class="section-title title-vision">Vision & Roadmap</div>
+            <div class="vision-box">
+              Provide an intuitive, interactive visual reference for exploring elemental properties and phase transitions in real time.
+            </div>
+          </div>
+        </div>
+        <footer class="card-footer">
+          <a href="ptable/index.html" class="btn btn-launch" target="_blank">Launch Element Reactor →</a>
+        </footer>
+      </article>
 
       <!-- EXP_24: cube -->
       <article class="project-card" data-category="3d graphics games"

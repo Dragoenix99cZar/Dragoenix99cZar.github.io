@@ -939,5 +939,48 @@
     ],
     "id": "EXP_24",
     "folder": "cube"
+  },
+  {
+    "$schema": "../overview.schema.json",
+    "title": "Element Reactor",
+    "subtitle": "Interactive Periodic Table",
+    "date": "2026-12-30",
+    "badge": "Web + Chemistry",
+    "badge_class": "badge-cyan",
+    "categories": [
+      "chemistry",
+      "simulation",
+      "interactive"
+    ],
+    "tags": [
+      "periodic-table",
+      "elements",
+      "thermodynamics",
+      "chemistry",
+      "web"
+    ],
+    "description": "Interactive periodic table and thermodynamic state explorer for chemical elements at variable temperatures.",
+    "technologies": [
+      {
+        "name": "HTML5"
+      },
+      {
+        "name": "JavaScript"
+      },
+      {
+        "name": "Periodic-Table-JSON"
+      }
+    ],
+    "architecture": "Engineered around client-side state rendering using Bowserinator's Periodic-Table-JSON dataset to dynamically compute and display element phase states across temperature intervals.",
+    "vision": "Provide an intuitive, interactive visual reference for exploring elemental properties and phase transitions in real time.",
+    "links": [
+      {
+        "label": "Launch Element Reactor →",
+        "url": "ptable/index.html",
+        "is_primary": true
+      }
+    ],
+    "id": "EXP_25",
+    "folder": "ptable"
   }
 ]
