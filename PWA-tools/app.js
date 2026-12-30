@@ -10,7 +10,6 @@ slots.forEach(slot => {
 });
 
 document.querySelectorAll('[data-subtabs]').forEach(group => {
-  const name = group.dataset.subtabs;
   const panel = group.parentElement;
   group.querySelectorAll('.subtab').forEach(tab => {
     tab.addEventListener('click', () => {
@@ -384,29 +383,175 @@ function copyText(text) {
 
 /* ---------- 08 QR generate / scan ---------- */
 (function () {
-  const qrText = document.getElementById('qrText');
+  const typeBtns = document.querySelectorAll('.qr-type');
+  const forms = document.querySelectorAll('.qr-form');
+  const formTitle = document.getElementById('qrFormTitle');
+  const payloadPreview = document.getElementById('qrPayloadPreview');
   const wrap = document.getElementById('qrCanvasWrap');
   const downloadBtn = document.getElementById('qrDownload');
-  let qrInstance = null;
+  const copyPayloadBtn = document.getElementById('qrCopyPayload');
+
+  const fields = {
+    url: document.getElementById('qrUrl'),
+    text: document.getElementById('qrText'),
+    emailTo: document.getElementById('qrEmailTo'),
+    emailSubject: document.getElementById('qrEmailSubject'),
+    emailBody: document.getElementById('qrEmailBody'),
+    wifiSsid: document.getElementById('qrWifiSsid'),
+    wifiAuth: document.getElementById('qrWifiAuth'),
+    wifiPass: document.getElementById('qrWifiPass'),
+    wifiHidden: document.getElementById('qrWifiHidden'),
+    vcardFirst: document.getElementById('qrVcardFirst'),
+    vcardLast: document.getElementById('qrVcardLast'),
+    vcardOrg: document.getElementById('qrVcardOrg'),
+    vcardTitle: document.getElementById('qrVcardTitle'),
+    vcardPhone: document.getElementById('qrVcardPhone'),
+    vcardEmail: document.getElementById('qrVcardEmail'),
+    vcardUrl: document.getElementById('qrVcardUrl'),
+    phone: document.getElementById('qrPhone')
+  };
+
+  const titles = {
+    url: 'URL payload',
+    text: 'Text payload',
+    email: 'Email (mailto) payload',
+    wifi: 'Wi-Fi network payload',
+    vcard: 'vCard contact payload',
+    phone: 'Phone (tel) payload'
+  };
+
+  let activeType = 'url';
+
+  function escapeWifi(val) {
+    return String(val || '').replace(/([\\;,:"'])/g, '\\$1');
+  }
+  function escapeVcard(val) {
+    return String(val || '')
+      .replace(/\\/g, '\\\\')
+      .replace(/\n/g, '\\n')
+      .replace(/;/g, '\\;')
+      .replace(/,/g, '\\,');
+  }
+
+  function buildPayload() {
+    switch (activeType) {
+      case 'url': {
+        const raw = fields.url.value.trim();
+        if (!raw) return '';
+        if (/^[a-zA-Z][a-zA-Z0-9+.-]*:\/\//.test(raw)) return raw;
+        return `https://${raw}`;
+      }
+      case 'text':
+        return fields.text.value;
+      case 'email': {
+        const to = fields.emailTo.value.trim();
+        const subject = fields.emailSubject.value.trim();
+        const body = fields.emailBody.value;
+        if (!to && !subject && !body) return '';
+        const params = [];
+        if (subject) params.push(`subject=${encodeURIComponent(subject)}`);
+        if (body) params.push(`body=${encodeURIComponent(body)}`);
+        return `mailto:${encodeURIComponent(to)}${params.length ? '?' + params.join('&') : ''}`;
+      }
+      case 'wifi': {
+        const ssid = fields.wifiSsid.value.trim();
+        const auth = fields.wifiAuth.value;
+        const pass = fields.wifiPass.value;
+        const hidden = fields.wifiHidden.checked ? 'true' : 'false';
+        if (!ssid && !pass) return '';
+        const parts = [`T:${auth}`, `S:${escapeWifi(ssid)}`];
+        if (auth !== 'nopass' && pass) parts.push(`P:${escapeWifi(pass)}`);
+        parts.push(`H:${hidden}`);
+        return `WIFI:${parts.join(';')};;`;
+      }
+      case 'vcard': {
+        const first = fields.vcardFirst.value.trim();
+        const last = fields.vcardLast.value.trim();
+        const org = fields.vcardOrg.value.trim();
+        const title = fields.vcardTitle.value.trim();
+        const phone = fields.vcardPhone.value.trim();
+        const email = fields.vcardEmail.value.trim();
+        const url = fields.vcardUrl.value.trim();
+        const fullName = [first, last].filter(Boolean).join(' ');
+        if (!fullName && !org && !phone && !email && !url) return '';
+        const lines = [
+          'BEGIN:VCARD',
+          'VERSION:3.0',
+          `N:${escapeVcard(last)};${escapeVcard(first)};;;`,
+          `FN:${escapeVcard(fullName || org)}`
+        ];
+        if (org) lines.push(`ORG:${escapeVcard(org)}`);
+        if (title) lines.push(`TITLE:${escapeVcard(title)}`);
+        if (phone) lines.push(`TEL;TYPE=CELL:${escapeVcard(phone)}`);
+        if (email) lines.push(`EMAIL:${escapeVcard(email)}`);
+        if (url) lines.push(`URL:${escapeVcard(url)}`);
+        lines.push('END:VCARD');
+        return lines.join('\n');
+      }
+      case 'phone': {
+        const cleaned = fields.phone.value.replace(/[^\d+]/g, '');
+        return cleaned ? `tel:${cleaned}` : '';
+      }
+      default:
+        return '';
+    }
+  }
 
   function renderQr() {
+    const payload = buildPayload();
+    payloadPreview.textContent = payload || '(empty payload)';
     wrap.innerHTML = '';
-    if (typeof QRCode === 'undefined') { wrap.textContent = 'QR library unavailable offline until first online load.'; return; }
-    qrInstance = new QRCode(wrap, {
-      text: qrText.value || ' ',
-      width: 220, height: 220,
-      colorDark: '#14181D', colorLight: '#ffffff'
+
+    if (typeof QRCode === 'undefined') {
+      wrap.textContent = 'QR library unavailable offline until first online load.';
+      return;
+    }
+
+    const encoded = payload || ' ';
+    const correctLevel = payload.length > 260 ? QRCode.CorrectLevel.L : QRCode.CorrectLevel.M;
+    new QRCode(wrap, {
+      text: encoded,
+      width: 220,
+      height: 220,
+      colorDark: '#14181D',
+      colorLight: '#ffffff',
+      correctLevel
     });
   }
-  qrText.addEventListener('input', renderQr);
+
+  typeBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      activeType = btn.dataset.qrType;
+      typeBtns.forEach(b => b.classList.toggle('active', b === btn));
+      forms.forEach(f => f.classList.toggle('active', f.dataset.qrForm === activeType));
+      formTitle.textContent = titles[activeType] || 'Payload';
+      renderQr();
+    });
+  });
+
+  Object.values(fields).forEach(el => {
+    if (!el) return;
+    el.addEventListener('input', renderQr);
+    el.addEventListener('change', renderQr);
+  });
+
+  copyPayloadBtn.addEventListener('click', () => {
+    const payload = buildPayload();
+    if (!payload) { toast('Nothing to copy'); return; }
+    copyText(payload);
+  });
+
   downloadBtn.addEventListener('click', () => {
     const img = wrap.querySelector('img');
     const canvas = wrap.querySelector('canvas');
     const src = canvas ? canvas.toDataURL('image/png') : (img ? img.src : null);
     if (!src) { toast('Nothing to download yet'); return; }
     const a = document.createElement('a');
-    a.href = src; a.download = 'qr-code.png'; a.click();
+    a.href = src;
+    a.download = `qr-${activeType}.png`;
+    a.click();
   });
+
   renderQr();
 
   /* scanning */
@@ -462,7 +607,7 @@ function copyText(text) {
       const ctx = canvas.getContext('2d');
       ctx.drawImage(img, 0, 0);
       const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
-      const code = jsQR(imageData.data, imageData.width, imageData.height);
+      const code = jsQR(imageData.data, imageData.width, canvas.getImageData ? canvas.height : img.height);
       result.textContent = code ? code.data : 'No QR code found in image';
     };
     img.src = URL.createObjectURL(file);

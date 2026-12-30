@@ -1,4 +1,4 @@
-const CACHE_NAME = 'bench-toolbox-v1';
+const CACHE_NAME = 'bench-toolbox-v2';
 const SHELL = [
   './',
   './index.html',

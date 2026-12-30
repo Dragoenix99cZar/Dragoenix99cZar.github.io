@@ -270,13 +270,133 @@
         </div>
 
         <div class="subpanel active" data-sub-panel="gen">
-          <label class="field">
-            <span>Text or URL</span>
-            <textarea id="qrText" rows="2" placeholder="https://&hellip;">https://dragoenix99czar.github.io/</textarea>
-          </label>
-          <div class="qr-out">
-            <div id="qrCanvasWrap" class="qr-canvas"></div>
-            <button class="btn" id="qrDownload">Download PNG</button>
+          <div class="qr-types" role="tablist" aria-label="QR code format">
+            <button type="button" class="qr-type active" data-qr-type="url">URL</button>
+            <button type="button" class="qr-type" data-qr-type="text">Text</button>
+            <button type="button" class="qr-type" data-qr-type="email">Email</button>
+            <button type="button" class="qr-type" data-qr-type="wifi">Wi-Fi</button>
+            <button type="button" class="qr-type" data-qr-type="vcard">vCard</button>
+            <button type="button" class="qr-type" data-qr-type="phone">Phone</button>
+          </div>
+
+          <div class="grid two">
+            <div class="card">
+              <div class="card-title" id="qrFormTitle">URL payload</div>
+
+              <!-- URL -->
+              <div class="qr-form active" data-qr-form="url">
+                <label class="field">
+                  <span>Website URL</span>
+                  <input type="url" id="qrUrl" class="mono" placeholder="https://example.com" value="https://dragoenix99czar.github.io/">
+                </label>
+              </div>
+
+              <!-- Text -->
+              <div class="qr-form" data-qr-form="text">
+                <label class="field">
+                  <span>Plain text</span>
+                  <textarea id="qrText" rows="4" placeholder="Type any message&hellip;"></textarea>
+                </label>
+              </div>
+
+              <!-- Email -->
+              <div class="qr-form" data-qr-form="email">
+                <label class="field">
+                  <span>Recipient email</span>
+                  <input type="email" id="qrEmailTo" placeholder="name@example.com">
+                </label>
+                <label class="field">
+                  <span>Subject</span>
+                  <input type="text" id="qrEmailSubject" placeholder="Subject line">
+                </label>
+                <label class="field">
+                  <span>Body</span>
+                  <textarea id="qrEmailBody" rows="3" placeholder="Message body&hellip;"></textarea>
+                </label>
+              </div>
+
+              <!-- Wi-Fi -->
+              <div class="qr-form" data-qr-form="wifi">
+                <label class="field">
+                  <span>Network SSID</span>
+                  <input type="text" id="qrWifiSsid" placeholder="MyWiFiNetwork">
+                </label>
+                <label class="field">
+                  <span>Security</span>
+                  <select id="qrWifiAuth">
+                    <option value="WPA" selected>WPA / WPA2 / WPA3</option>
+                    <option value="WEP">WEP</option>
+                    <option value="nopass">None (Open)</option>
+                  </select>
+                </label>
+                <label class="field">
+                  <span>Password</span>
+                  <input type="text" id="qrWifiPass" class="mono" placeholder="Network password">
+                </label>
+                <label class="check-field">
+                  <input type="checkbox" id="qrWifiHidden">
+                  <span>Hidden network</span>
+                </label>
+              </div>
+
+              <!-- vCard -->
+              <div class="qr-form" data-qr-form="vcard">
+                <div class="grid two">
+                  <label class="field">
+                    <span>First name</span>
+                    <input type="text" id="qrVcardFirst" placeholder="Aman">
+                  </label>
+                  <label class="field">
+                    <span>Last name</span>
+                    <input type="text" id="qrVcardLast" placeholder="Karn">
+                  </label>
+                </div>
+                <label class="field">
+                  <span>Organization</span>
+                  <input type="text" id="qrVcardOrg" placeholder="Bench Studio">
+                </label>
+                <label class="field">
+                  <span>Title</span>
+                  <input type="text" id="qrVcardTitle" placeholder="Developer">
+                </label>
+                <label class="field">
+                  <span>Phone</span>
+                  <input type="tel" id="qrVcardPhone" class="mono" placeholder="+977 9800000000">
+                </label>
+                <label class="field">
+                  <span>Email</span>
+                  <input type="email" id="qrVcardEmail" placeholder="aman@example.com">
+                </label>
+                <label class="field">
+                  <span>Website</span>
+                  <input type="url" id="qrVcardUrl" class="mono" placeholder="https://example.com">
+                </label>
+              </div>
+
+              <!-- Phone -->
+              <div class="qr-form" data-qr-form="phone">
+                <label class="field">
+                  <span>Phone number</span>
+                  <input type="tel" id="qrPhone" class="mono" placeholder="+977 9800000000">
+                </label>
+              </div>
+
+              <div class="field">
+                <span>Encoded payload</span>
+                <div class="readout qr-payload" id="qrPayloadPreview">https://dragoenix99czar.github.io/</div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-title">Preview &amp; export</div>
+              <div class="qr-out">
+                <div id="qrCanvasWrap" class="qr-canvas"></div>
+                <div class="scan-controls">
+                  <button type="button" class="btn" id="qrDownload">Download PNG</button>
+                  <button type="button" class="btn btn-ghost" id="qrCopyPayload">Copy payload</button>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -285,7 +405,7 @@
             <video id="qrVideo" class="qr-video" playsinline muted></video>
             <canvas id="qrScanCanvas" hidden></canvas>
             <div class="scan-controls">
-              <button class="btn" id="qrScanStart">Start camera</button>
+              <button type="button" class="btn" id="qrScanStart">Start camera</button>
               <label class="btn file-btn">Scan from image
                 <input type="file" id="qrFileInput" accept="image/*" hidden>
               </label>
